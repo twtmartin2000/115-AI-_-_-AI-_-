@@ -1334,16 +1334,26 @@
             <p class="text-[16px] sm:text-[17px] text-cocoa leading-[1.78] font-medium">${q.analogy}</p>
           </div>
 
-          <!-- 2. 正確答案大解析 -->
+          <!-- 2. 正確答案大解析（含完整正確選項原文） -->
           <div class="bg-mintLight/85 rounded-2xl p-4 sm:p-5 border-2 border-mint">
-            <div class="flex items-center gap-2 font-cute font-black text-base sm:text-lg text-cocoa mb-2">
+            <div class="flex items-center gap-2 font-cute font-black text-base sm:text-lg text-cocoa mb-3">
               <span class="text-xl">✅</span>
               <span>正確答案大解析：為什麼是 (${correctOpt.key})？</span>
             </div>
-            <p class="text-[16px] sm:text-[17px] text-cocoa leading-[1.78] font-medium">${correctOpt.reason}</p>
+            <div class="bg-white/95 rounded-2xl p-3.5 sm:p-4 border-2 border-mint/45 space-y-2.5">
+              <!-- 上層：正確選項編號膠囊＋完整原文 -->
+              <div class="bg-mintLight/55 rounded-xl p-2.5 sm:p-3 border border-mint/35 flex items-start gap-2.5">
+                <span class="px-2.5 py-0.5 rounded-full bg-mint text-white font-cute font-black text-xs sm:text-sm flex-shrink-0 mt-0.5">(${correctOpt.key})</span>
+                <p class="text-[15px] sm:text-[16px] font-bold text-cocoa leading-[1.65]">${correctOpt.text}</p>
+              </div>
+              <!-- 下層：白話正確原因解析 -->
+              <p class="text-[15px] sm:text-[16px] text-cocoa leading-[1.78] font-medium px-1">
+                <span class="font-cute font-black text-mint">👉 正確原因：</span>${correctOpt.reason}
+              </p>
+            </div>
           </div>
 
-          <!-- 3. 錯誤選項大揭密 -->
+          <!-- 3. 錯誤選項大揭密（每張卡片皆含完整錯誤選項原文＋白話解析） -->
           <div class="bg-strawberryLight/75 rounded-2xl p-4 sm:p-5 border-2 border-strawberry">
             <div class="flex items-center gap-2 font-cute font-black text-base sm:text-lg text-cocoa mb-3">
               <span class="text-xl">❌</span>
@@ -1351,9 +1361,16 @@
             </div>
             <div class="space-y-3">
               ${wrongOpts.map(w => `
-                <div class="bg-white/95 rounded-2xl p-3.5 sm:p-4 border-2 border-strawberry/35 flex items-start gap-3">
-                  <span class="px-2.5 py-0.5 rounded-lg bg-strawberry text-white font-cute font-black text-xs sm:text-sm flex-shrink-0 mt-0.5">(${w.key})</span>
-                  <p class="text-[15px] sm:text-[16px] text-cocoa leading-[1.75]">${w.reason}</p>
+                <div class="bg-white/95 rounded-2xl p-3.5 sm:p-4 border-2 border-strawberry/40 space-y-2.5">
+                  <!-- 上層：粉色膠囊編號＋完整錯誤選項原文 -->
+                  <div class="bg-strawberryLight/45 rounded-xl p-2.5 sm:p-3 border border-strawberry/30 flex items-start gap-2.5">
+                    <span class="px-2.5 py-0.5 rounded-full bg-strawberry text-white font-cute font-black text-xs sm:text-sm flex-shrink-0 mt-0.5">(${w.key})</span>
+                    <p class="text-[15px] sm:text-[16px] font-bold text-cocoa leading-[1.65]">${w.text}</p>
+                  </div>
+                  <!-- 下層：白話錯誤原因解析 -->
+                  <p class="text-[15px] sm:text-[16px] text-cocoa leading-[1.75] px-1">
+                    <span class="font-cute font-black text-strawberry">👉 錯在哪裡：</span>${w.reason}
+                  </p>
                 </div>
               `).join('')}
             </div>
