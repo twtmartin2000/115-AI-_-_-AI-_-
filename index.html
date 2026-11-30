@@ -1,0 +1,1728 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI 小達人冒險教室：第二科 生成式AI應用與規劃｜115年第四次初級全50題圖解教材</title>
+  <!-- 載入可愛圓潤字體 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+  <!-- 載入 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: '#FFFDF7',
+            strawberry: '#FF85A2',
+            strawberryLight: '#FFE5EC',
+            mint: '#56C596',
+            mintLight: '#DCF7EB',
+            butter: '#FFD166',
+            butterLight: '#FFF5D6',
+            sky: '#64B5F6',
+            skyLight: '#E3F2FD',
+            lavender: '#B388EB',
+            lavenderLight: '#F1E8FF',
+            cocoa: '#4A3B32',
+            cocoaLight: '#7D6B60'
+          },
+          fontFamily: {
+            cute: ['"Zen Maru Gothic"', '"Fredoka"', '"Noto Sans TC"', 'sans-serif'],
+            sans: ['"Noto Sans TC"', '"Zen Maru Gothic"', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* 可愛奶油點點繪本背景 */
+    body {
+      background-color: #FFFDF7;
+      background-image:
+        radial-gradient(rgba(255, 133, 162, 0.22) 2px, transparent 2px),
+        radial-gradient(rgba(100, 181, 246, 0.20) 2px, transparent 2px);
+      background-size: 42px 42px;
+      background-position: 0 0, 21px 21px;
+      color: #4A3B32;
+      font-family: 'Noto Sans TC', 'Zen Maru Gothic', sans-serif;
+      scroll-behavior: smooth;
+    }
+
+    /* 微立體軟糖壓按手感按鈕 */
+    .btn-3d {
+      transition: transform 0.12s ease, box-shadow 0.12s ease, border-bottom-width 0.12s ease;
+    }
+    .btn-3d:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 rgba(74, 59, 50, 0.15) !important;
+    }
+
+    /* 小機器人波波漂浮動畫 */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-4px) rotate(2.5deg); }
+    }
+    .animate-float {
+      animation: floatSlow 3s ease-in-out infinite;
+    }
+
+    /* 彈出與翻頁動畫 */
+    @keyframes popIn {
+      0% { transform: scale(0.96) translateY(6px); opacity: 0; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.24s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    /* 答對星星飛散動畫 */
+    @keyframes starBurst {
+      0% { transform: translate(0, 0) rotate(0deg) scale(0.9); opacity: 1; }
+      100% { transform: translate(var(--tx), var(--ty)) rotate(360deg) scale(0.3); opacity: 0; }
+    }
+    .star-particle {
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      font-size: 1.5rem;
+      animation: starBurst 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* 自訂捲軸 */
+    ::-webkit-scrollbar { width: 9px; height: 9px; }
+    ::-webkit-scrollbar-track { background: #FFFDF7; }
+    ::-webkit-scrollbar-thumb {
+      background: #FF85A2;
+      border-radius: 9999px;
+      border: 2px solid #FFFDF7;
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-14 overflow-x-hidden">
+
+  <!-- 頂部細長彩虹學習進度條 -->
+  <div class="w-full h-2 bg-strawberryLight/60 overflow-hidden">
+    <div id="topRainbowBar" class="h-full bg-gradient-to-r from-strawberry via-butter via-mint to-sky transition-all duration-500 rounded-r-full" style="width: 2%;"></div>
+  </div>
+
+  <!-- 極簡頂部導覽列（單行、約 56px、position: relative 不固定，絕不遮擋題目） -->
+  <header class="relative w-full bg-white/95 border-b-2 border-strawberryLight shadow-xs">
+    <div class="max-w-[860px] mx-auto px-3 sm:px-4 min-h-[56px] py-2 flex flex-wrap items-center justify-between gap-2">
+      <!-- 左側：標題徽章 -->
+      <div class="flex items-center gap-1.5 bg-strawberryLight/80 border-2 border-strawberry px-3 py-1 rounded-full">
+        <span class="text-base sm:text-lg leading-none">🤖</span>
+        <span class="font-cute font-black text-xs sm:text-sm text-cocoa whitespace-nowrap">AI小達人・第二科</span>
+      </div>
+
+      <!-- 中間：模式切換膠囊按鈕 -->
+      <div class="flex items-center bg-cream p-1 rounded-full border-2 border-sky/60 gap-1">
+        <button id="btnModeStudy" onclick="setMode('study')" class="btn-3d px-3 py-1 rounded-full font-cute font-black text-xs sm:text-sm transition-all whitespace-nowrap">
+          📖 教材詳解
+        </button>
+        <button id="btnModeQuiz" onclick="setMode('quiz')" class="btn-3d px-3 py-1 rounded-full font-cute font-black text-xs sm:text-sm transition-all whitespace-nowrap">
+          🎮 闖關測驗
+        </button>
+      </div>
+
+      <!-- 右側：題目選單與篩選按鈕 + 星星進度膠囊 -->
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <button onclick="openMenuModal()" class="btn-3d px-3 py-1.5 rounded-full bg-butterLight hover:bg-butter/60 border-2 border-butter text-cocoa font-cute font-black text-xs sm:text-sm shadow-[0_3px_0_#E6B43E] flex items-center gap-1 whitespace-nowrap">
+          <span>🗺️</span>
+          <span>題目選單與篩選</span>
+        </button>
+        <div id="starBadge" class="px-2.5 sm:px-3 py-1.5 rounded-full bg-mintLight border-2 border-mint font-cute font-black text-xs sm:text-sm text-cocoa whitespace-nowrap flex items-center gap-1" title="累計獲得星星數">
+          <span>⭐</span>
+          <span id="starCountText">0 / 50</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主閱讀區（置中 860px、一題一頁、留白充足） -->
+  <main id="cardTopAnchor" class="max-w-[860px] mx-auto px-3 sm:px-5 pt-4 sm:pt-6">
+
+    <!-- 篩選狀態條（套用章節或關鍵字搜尋時才顯示） -->
+    <div id="activeFilterBar" class="hidden mb-4 bg-skyLight border-2 border-sky rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm font-bold text-cocoa animate-pop">
+      <div class="flex items-center gap-2">
+        <span class="text-base">🔎</span>
+        <span id="activeFilterText">目前篩選：全部（共 50 題）</span>
+      </div>
+      <button onclick="resetFilters()" class="btn-3d px-3 py-1 rounded-full bg-white border-2 border-sky hover:bg-strawberryLight hover:border-strawberry text-cocoa text-xs font-black">
+        ✖ 清除篩選
+      </button>
+    </div>
+
+    <!-- 單題繪本卡片渲染區 -->
+    <div id="questionStage"></div>
+
+    <!-- 查無資料畫面 -->
+    <div id="emptyState" class="hidden text-center py-14 px-6 bg-white rounded-[2rem] border-4 border-dashed border-strawberry/60 shadow-sm animate-pop">
+      <div class="text-5xl mb-3">🔍💭</div>
+      <h2 class="font-cute font-black text-xl text-cocoa">找不到符合條件的題目耶！</h2>
+      <p class="text-sm sm:text-base text-cocoaLight mt-2">試試別的關鍵字，或點下面按鈕回到全部 50 題喔～</p>
+      <button onclick="resetFilters()" class="btn-3d mt-5 px-6 py-2.5 rounded-2xl bg-strawberry text-white font-cute font-black border-2 border-strawberry shadow-[0_4px_0_#D85A79]">
+        🌈 回到全部 50 題
+      </button>
+    </div>
+  </main>
+
+  <!-- 收納式「🗺️ 題目選單與篩選」彈窗（Modal） -->
+  <div id="menuModal" class="hidden fixed inset-0 z-50 bg-cocoa/45 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5" onclick="handleModalBackdrop(event)">
+    <div class="bg-cream rounded-[2rem] border-4 border-sky shadow-[0_10px_0_#4698DC] w-full max-w-2xl max-h-[88vh] flex flex-col overflow-hidden animate-pop" onclick="event.stopPropagation()">
+      <!-- 彈窗標題列 -->
+      <div class="bg-white px-5 py-3.5 border-b-2 border-skyLight flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <span class="text-2xl">🗺️</span>
+          <div>
+            <h2 class="font-cute font-black text-lg text-cocoa leading-tight">題目選單與篩選工具箱</h2>
+            <p class="text-xs font-bold text-cocoaLight">115年第四次初級・第二科：生成式AI應用與規劃（共50題）</p>
+          </div>
+        </div>
+        <button onclick="closeMenuModal()" class="btn-3d w-9 h-9 rounded-full bg-strawberryLight hover:bg-strawberry text-cocoa hover:text-white border-2 border-strawberry font-black flex items-center justify-center" aria-label="關閉選單">
+          ✖
+        </button>
+      </div>
+
+      <!-- 彈窗內容捲動區 -->
+      <div class="p-4 sm:p-5 overflow-y-auto space-y-5 flex-1">
+        <!-- 1. 即時關鍵字搜尋 -->
+        <div>
+          <label for="modalSearchInput" class="block text-xs font-black text-cocoaLight mb-1.5">🔍 即時關鍵字或題號搜尋</label>
+          <div class="relative">
+            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-base">🔎</span>
+            <input id="modalSearchInput" type="text" oninput="onSearchInput()"
+              placeholder="輸入題號（如 46）或關鍵字（如 MCP、RAG、Vibe Coding、TCO）..."
+              class="w-full pl-10 pr-9 py-2.5 rounded-2xl bg-white border-2 border-lavender focus:border-lavender focus:ring-2 focus:ring-lavender/30 focus:outline-none text-sm font-medium text-cocoa placeholder-cocoaLight/70" />
+            <button id="clearSearchBtn" onclick="clearSearchInput()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-cocoaLight hover:text-strawberry font-black text-sm">✖</button>
+          </div>
+        </div>
+
+        <!-- 2. 章節分類篩選 -->
+        <div>
+          <div class="text-xs font-black text-cocoaLight mb-2">🏷️ 依章節分類篩選</div>
+          <div id="modalCategoryBtns" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <!-- 3. 1~50 題號傳送門 -->
+        <div>
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <span class="text-xs font-black text-cocoaLight">🚀 1~50 題號傳送門（點選立即跳轉）</span>
+            <div class="flex items-center gap-2.5 text-[11px] font-bold text-cocoaLight">
+              <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-white border-2 border-gray-300 inline-block"></span> 未作答</span>
+              <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-mintLight border-2 border-mint inline-block"></span> 答對/已學會 ✔</span>
+              <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-strawberryLight border-2 border-strawberry inline-block"></span> 答錯 ✖</span>
+            </div>
+          </div>
+          <div id="modalJumpGrid" class="grid grid-cols-5 sm:grid-cols-10 gap-1.5 sm:gap-2 bg-white p-3 rounded-2xl border-2 border-skyLight"></div>
+        </div>
+      </div>
+
+      <!-- 彈窗底部 -->
+      <div class="bg-white px-5 py-3 border-t-2 border-skyLight flex flex-wrap items-center justify-between gap-2">
+        <button onclick="openResetModal()" class="btn-3d text-xs font-bold text-cocoaLight hover:text-strawberry bg-cream px-3.5 py-2 rounded-xl border-2 border-gray-200 hover:border-strawberry">
+          🔄 重設測驗進度
+        </button>
+        <div class="flex items-center gap-2.5">
+          <span id="modalMatchCount" class="text-xs font-bold text-cocoaLight">符合 50 題</span>
+          <button onclick="closeMenuModal()" class="btn-3d px-5 py-2 rounded-xl bg-mint text-white font-cute font-black text-sm border-2 border-mint shadow-[0_3px_0_#3A9B72]">
+            ✨ 回到題目
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 自訂重設確認視窗（絕不使用原生 confirm/alert） -->
+  <div id="resetModal" class="hidden fixed inset-0 z-[60] bg-cocoa/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl border-4 border-strawberry shadow-[0_8px_0_#FF85A2] max-w-sm w-full p-6 text-center animate-pop">
+      <div class="text-4xl mb-2">🧹⭐</div>
+      <h3 class="font-cute font-black text-xl text-cocoa">確定要重設測驗進度嗎？</h3>
+      <p class="text-sm text-cocoaLight mt-2 leading-relaxed">這會清除你在第二科的作答紀錄與星星數，讓你從第 1 題重新展開冒險喔！</p>
+      <div class="mt-5 flex gap-3">
+        <button onclick="closeResetModal()" class="btn-3d flex-1 py-2.5 rounded-2xl bg-gray-100 text-cocoa font-bold border-2 border-gray-300 shadow-[0_3px_0_#CBD5E1]">
+          先不要
+        </button>
+        <button onclick="confirmResetProgress()" class="btn-3d flex-1 py-2.5 rounded-2xl bg-strawberry text-white font-bold border-2 border-strawberry shadow-[0_3px_0_#D85A79]">
+          確定重設！
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 輕量提示 Toast -->
+  <div id="toastBox" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-[70] bg-cocoa text-white px-5 py-2.5 rounded-full font-bold text-sm shadow-lg animate-pop whitespace-nowrap"></div>
+
+  <script>
+    // =========================================================================
+    // 章節分類定義（合計 5 + 13 + 7 + 12 + 13 = 50 題）
+    // =========================================================================
+    const CATEGORIES = [
+      { id: 'all',    label: '🌈 全部 50 題',       chipClass: 'bg-strawberryLight border-strawberry' },
+      { id: 'nocode', label: '⚙️ No-Code與流程',    chipClass: 'bg-butterLight border-butter' },
+      { id: 'prompt', label: '✍️ 提示詞與多模態',   chipClass: 'bg-strawberryLight border-strawberry' },
+      { id: 'rag',    label: '📚 RAG與微調',        chipClass: 'bg-skyLight border-sky' },
+      { id: 'agent',  label: '🤖 MCP與AI代理',      chipClass: 'bg-lavenderLight border-lavender' },
+      { id: 'gov',    label: '🛡️ 治理評估與成本',   chipClass: 'bg-mintLight border-mint' }
+    ];
+
+    // =========================================================================
+    // 完整 50 題題庫：《115年第四次初級AI應用規劃師－第二科：生成式AI應用與規劃》
+    // 每一題均附：波波加油小語、小學生秒懂比喻、正確答案解析、3個錯誤選項逐一揭密！
+    // =========================================================================
+    const QUESTIONS = [
+      {
+        id: 1,
+        category: 'nocode',
+        tag: '自動化例外處理',
+        boboTip: '自動機器人很勤勞，但在付錢前一定要多看一眼「紅綠燈」喔！🚦',
+        question: '某企業以No-Code平台建立供應商請款流程。系統可自動比對採購單、收貨紀錄與請款金額，三者一致時直接送入付款程序。實際運作後發現，部分請款資料格式正確且比對成功，但付款前供應商帳戶可能已被財務部門標記為暫停付款。若希望維持自動化效率又避免不當付款，下列流程設計何者最適當？',
+        answer: 'B',
+        analogy: '就像自動販賣機掉飲料前，除了確認你投的錢夠不夠，還要先檢查「這排飲料有沒有貼上暫停販售貼紙」！如果有貼，就亮紅燈請店長來處理（例外處理），正常的照樣自動出貨！',
+        options: [
+          { key: 'A', text: '三項資料比對成功後直接付款，帳戶狀態留待財務人員於付款後定期檢查', reason: '太晚啦！就像先把零用錢給了壞人，事後才發現他被列入黑名單，錢已經飛走追不回來囉。' },
+          { key: 'B', text: '將帳戶狀態納入付款前判斷條件，符合暫停條件時轉入例外處理流程', reason: '答對啦！在付款前多加一道「檢查是否暫停」的關卡，正常廠商照樣自動快快付款，有狀況的就自動轉給人工處理，既有效率又安全！' },
+          { key: 'C', text: '三項資料比對成功後降低付款金額，待帳戶狀態恢復後再補足剩餘款項', reason: '不行喔！被「暫停付款」就是一毛錢都不能付（例如帳戶有糾紛或凍結），偷付一半就像媽媽說不能吃糖，你還偷吃半顆一樣違規！' },
+          { key: 'D', text: '將被暫停付款的供應商資料排除於系統之外，其請款紀錄不再進入自動流程', reason: '把廠商整個人刪出系統太極端了！以後人家恢復正常還要重頭建資料，而且請款紀錄沒留痕跡，財務會對不到帳喔。' }
+        ]
+      },
+      {
+        id: 2,
+        category: 'nocode',
+        tag: 'No-Code ＋ RPA 黃金搭檔',
+        boboTip: 'No-Code 蓋新房子超快，RPA 專門幫你按老電腦的按鈕！🤖',
+        question: '某企業預計推動採購流程數位轉型。目前各部門仍以電子郵件提出請購，企業希望建立統一的線上請購表單、分級簽核機制及進度查詢功能；另一方面，財務人員需定期登入沒有API串接功能的既有舊系統，查詢相關資料，再逐筆輸入財務系統。若企業希望儘量不改造既有舊系統，並大幅縮短導入時間，下列哪一種技術規劃最適當？',
+        answer: 'B',
+        analogy: '你想快速做好「線上點餐單與查詢進度」，用積木工具（No-Code）一下就拼好；而廚房裡有一台沒辦法連網路的老古董收銀機（沒 API 的舊系統），就請一隻「虛擬小手機器人（RPA）」幫你盯著螢幕點滑鼠、打字搬資料，完全不用拆壞舊機器！',
+        options: [
+          { key: 'A', text: '以機器人流程自動化(Robotic Process Automation, RPA)自動執行舊系統的資料查詢與輸入，並以RPA建立請購表單、簽核及進度查詢功能', reason: 'RPA 是模仿人類點滑鼠打字的「小幫手」，它並不適合拿來蓋網站表單和進度查詢系統，就像你不會拿湯匙去切牛排一樣！' },
+          { key: 'B', text: '以 No-Code 建立請購表單、簽核及進度查詢功能，並以RPA自動執行舊系統與財務系統間的重複操作', reason: '滿分黃金搭檔！No-Code 快速做出線上請購與簽核系統，RPA 專門對付「沒有 API 的舊系統」幫你自動輸入，又快又不改舊系統！' },
+          { key: 'C', text: '以 No-Code 建立請購表單、簽核及進度查詢功能，並以人工操作舊系統與財務系統', reason: '財務人員還是要每天手動一筆一筆抄資料，既累又容易打錯字，完全沒解決重複作業的痛點喔！' },
+          { key: 'D', text: '以 No-Code 建立請購表單與簽核流程，並以No-Code 重新建置舊系統功能後整合財務系統', reason: '題目明明說「儘量不改造既有舊系統、大幅縮短導入時間」，把整個舊系統打掉重做又花錢又耗時，完全違背目標啦！' }
+        ]
+      },
+      {
+        id: 3,
+        category: 'nocode',
+        tag: '醫療 No-Code 權限與稽核',
+        boboTip: '病歷是很秘密的資料，誰能看、誰看過，都要管得清清楚楚！🏥',
+        question: '某醫療院所考慮以No-Code平台建立用藥紀錄管理系統，系統涉及病患個資，需依不同職務限制資料存取範圍，並保留操作紀錄供後續查核。院方正在比較不同平台，下列哪一種平台特性最符合此系統的需求？',
+        answer: 'B',
+        analogy: '醫院的用藥紀錄本就像學校的秘密醫護櫃：醫生、藥師、掛號阿姨「各自只能打開自己職務能看的抽屜」（依角色限權限），而且誰幾點幾分翻過哪一頁都要自動簽名留紀錄（稽核日誌），才能保護病人隱私！',
+        options: [
+          { key: 'A', text: '平台主打快速建置與豐富的醫療流程範本，可設定基本使用權限、建立自動化派工流程，並支援定期檔案批次同步', reason: '只講「基本使用權限」，沒有提到「依不同職務限制存取範圍」和「保留完整操作紀錄」，醫院要查核時會找不到證據喔！' },
+          { key: 'B', text: '平台支援依角色設定資料存取範圍、保留完整操作紀錄及資料保護措施，並提供標準 API 介面進行資料交換', reason: '完全命中所有需求！依角色控管權限（RBAC）＋完整操作稽核紀錄＋資料保護，還能用標準 API 跟醫院其他系統安全交換資料！' },
+          { key: 'C', text: '平台主打高彈性客製化與視覺化流程，提供資料加密及完整操作紀錄，所有使用者採相同的資料存取範圍', reason: '大踩雷！「所有使用者採相同的資料存取範圍」等於讓工友、實習生跟主治醫師看到一樣的全部病歷，違反依職務限制的規定！' },
+          { key: 'D', text: '平台強調跨平台相容性與自動化工作流，可設定不同使用角色，並提供跨系統資料匯入與匯出工具', reason: '少了超關鍵的「保留完整操作紀錄（供查核）」和「資料保護措施」，萬一病歷外洩根本查不出是誰動的手腳喔。' }
+        ]
+      },
+      {
+        id: 4,
+        category: 'nocode',
+        tag: 'Low-Code 與自訂程式混搭',
+        boboTip: '簡單的用現成積木，超複雜又搶破頭的計算交給專業程式碼！💪',
+        question: '某連鎖健身場館規劃以Low-Code平台建置團體課程預約系統。會員登入、課程表單及通知可使用平台現成元件，既有會員與付款系統亦可透過標準API串接；但熱門課程開放預約時會有大量會員同時操作，候補順位須依會員方案、取消紀錄及場館規則即時計算。在縮短開發時間且不改變既有候補規則的前提下，下列做法何者最適當？',
+        answer: 'C',
+        analogy: '就像蓋一間遊樂園：大門、售票亭、廣播器直接用現成組合屋（Low-Code）蓋超快；但最熱門的雲霄飛車「VIP 快速通關排隊計算機」規則超複雜又很多人同時擠進來，就請工程師特製超強電腦程式來算，而且開幕前先模擬大塞車壓測一次！',
+        options: [
+          { key: 'A', text: '全程使用 Low-Code平台，將候補規則改成平台內建的先到先得，以降低開發及維護成本', reason: '犯規囉！題目明講「不改變既有候補規則」，把 VIP 會員方案的優先規則改成先到先得，老會員一定氣炸！' },
+          { key: 'B', text: '改為全系統自行開發，避免Low-Code平台受到尖峰負載及元件功能限制，並保留所有調整彈性', reason: '全部從零手寫程式碼會花超多時間，違反題目「縮短開發時間」的前提喔！' },
+          { key: 'C', text: '以 Low-Code平台處理表單、通知及系統串接，候補計算另以自訂程式處理，並先測試尖峰量能與使用成本', reason: '最聰明的分工！簡單常見的功能用 Low-Code 快速拼好，複雜的即時候補計算寫自訂程式擴充，還貼心先測尖峰人潮扛不扛得住！' },
+          { key: 'D', text: '各場館分別建立Low-Code預約系統，候補結果於每日結束後彙整，以分散熱門課程的使用流量', reason: '人家要的是「即時計算」候補順位，等到每天晚上關門才彙整，白天的課早就上完啦！' }
+        ]
+      },
+      {
+        id: 5,
+        category: 'nocode',
+        tag: 'Low-Code 擴充彈性',
+        boboTip: '八成常規靠積木、兩成特殊靠外掛，這就是開發效率的秘訣！🧩',
+        question: '某物流公司希望建立內部異常處理系統。一般情況下，系統可依訂單狀態與延遲時間套用既有規則，自動通知負責人；但部分大型客戶另有特殊合約條件，處理方式需依多項即時營運資料進行客製判斷，而現有平台元件無法完整支援。若希望兼顧開發效率與特殊需求，下列作法何者最適當？',
+        answer: 'D',
+        analogy: '做便當的時候，大家的白飯跟青菜都用標準飯盒裝（平台既有元件，超快！）；只有幾個過敏的 VIP 同學有特殊食譜，就請廚師另外客製料理一份（自訂程式或微服務），兩邊都照顧到了！',
+        options: [
+          { key: 'A', text: '所有流程均改以傳統程式重新開發，以避免視覺化元件限制後續功能', reason: '殺雞用牛刀！為了一小部分大客戶就把全部簡單流程都重寫，開發時間會拉超長，失去效率喔。' },
+          { key: 'B', text: '將特殊判斷拆成更多平台既有元件，確保所有功能均不使用自訂程式', reason: '題目已經說「現有平台元件無法完整支援」了，硬用樂高積木硬湊只會拼出一堆超難維護的怪獸流程！' },
+          { key: 'C', text: '將特殊客戶資料轉為一般客戶格式，使全部案件共用相同的處理規則', reason: '把人家簽好的大合約特殊條件硬抹掉當普通人處理，公司會直接違約賠錢的！' },
+          { key: 'D', text: '一般流程使用平台既有元件，特殊判斷則透過自訂程式或服務擴充處理', reason: '完全正確！標準流程用現成元件省時間，複雜客製邏輯再用自訂程式或 API 服務擴充，完美兼顧開發效率與大客戶特殊需求！' }
+        ]
+      },
+      {
+        id: 6,
+        category: 'rag',
+        tag: 'RAG 中繼資料先篩選',
+        boboTip: '找資料前先對好「年份與科目」抽屜，才不會拿到過期舊課本！📚',
+        question: '某保險公司建立AI理賠規章查詢系統，並採用檢索增強生成(Retrieval-Augmented Generation, RAG)架構。知識庫保留歷次修訂版本，且每份文件均已標記適用險種、生效日期及失效日期。測試發現，新舊規章內容相近時，系統有時會引用不適用於案件發生日期的版本。在保留歷史版本的前提下，為降低上述情形，應如何調整檢索流程？',
+        answer: 'A',
+        analogy: '你要查「2023 年班規」，書櫃上同時放了 2020 到 2026 年長得超像的班規本。最穩的做法是「先用標籤把 2023 年那本挑出來（Metadata 條件篩選）」，再去翻裡面找答案（語意檢索），絕對不會拿錯年份！',
+        options: [
+          { key: 'A', text: '先依案件條件篩選適用版本，再從篩選結果中進行語意檢索', reason: '答對啦！這叫「中繼資料預先過濾（Metadata Pre-filtering）」，先用險種和案件日期鎖定唯一適用的版本範圍，再做語意搜尋，保證不抓錯舊規章！' },
+          { key: 'B', text: '先對所有版本進行語意檢索，再優先採用上傳時間較新的文件', reason: '錯囉！理賠要看的是「案件發生當下」適用的舊版或新版規章，不是看誰「最新上傳」；如果案件發生在三年前，拿今年最新規章反而賠錯！' },
+          { key: 'C', text: '先將案件日期加入查詢文字，再由模型比較各版本內容後決定', reason: '把日期塞進搜尋句子裡做向量比對，對日期區間（生效日～失效日）很不精準，而且萬一前面根本沒抓到正確版本，模型也無從比較。' },
+          { key: 'D', text: '先依語意相似程度重排所有版本，再選擇修訂日期最近的文件', reason: '跟 B 一樣掉進陷阱！修訂日期最近的不一定是「案件發生日」當時生效的版本，必須嚴格比對生效日與失效日才行。' }
+        ]
+      },
+      {
+        id: 7,
+        category: 'prompt',
+        tag: '資料與規則模組化分離',
+        boboTip: '把「產品事實」集中管好，各管道的「寫作風格」分開放，才不會牽一髮動全身！✍️',
+        question: '某食品公司使用生成式AI撰寫相關管道包含包裝標示、官網介紹及社群貼文。公司發現，產品資訊調整後，部分管道仍引用舊內容；此外，修改其中一種文案的字數或用語要求時，偶爾也會影響其他管道的輸出。若希望在維持各管道內容要求的同時，降低產品資訊更新與提示詞維護所造成的不一致，下列哪一種提示詞設計最符合需求？',
+        answer: 'C',
+        analogy: '就像學校要印海報、聯絡簿、廣播稿通知運動會改期！把「運動會日期（單一正確來源）」寫在公佈欄中央統一修改；而海報怎麼畫、廣播怎麼唸的規則各自放一張小卡分開用，這樣改日期一次全部同步，改海報字體也不會害廣播稿唸錯！',
+        options: [
+          { key: 'A', text: '將產品資訊與三種管道規則整合於單一提示詞，每次指定需要產生的內容類型', reason: '全部擠在同一張紙上，你一改社群貼文的語氣規定，很容易不小心干擾到旁邊的包裝標示輸出（彼此互相影響）！' },
+          { key: 'B', text: '為三種管道分別建立完整提示詞，各自保存產品資訊、撰寫規則及輸出範例', reason: '把產品資訊複製貼上成三份各自存，只要成分一改、忘記改其中一份，就會再度出現「某個管道引用舊內容」的慘劇！' },
+          { key: 'C', text: '將核准產品資訊集中管理，各管道另行設定專屬規則與輸出格式後分別生成', reason: '滿分設計！產品資訊集中成「單一真相來源（SSOT）」改一次全同步，三種管道規則獨立分開互不打架，一舉解決兩個痛點！' },
+          { key: 'D', text: '將各管道歷史文案集中提供模型參考，由模型依文案特徵判斷適用資訊與格式', reason: '把一大堆舊文案倒給 AI，裡面滿滿都是過期的舊產品資訊，AI 更容易抄到舊內容喔！' }
+        ]
+      },
+      {
+        id: 8,
+        category: 'prompt',
+        tag: '多模態綜合理解能力',
+        boboTip: '既要看懂「圖畫擺哪裡」，又要讀懂「字寫什麼」，這就要找多模態超人！🎨',
+        question: '某電商團隊準備引進生成式AI工具，希望將設計師繪製的手繪商品頁版面配置圖轉換為可供後續開發與設計說明的結構化網頁原型規格檔。該配置圖同時包含圖像元素（商品圖片位置、操作流程箭頭）與文字標註（按鈕文字、區塊層級）。團隊在評估候選AI工具時，應優先確認該工具具備下列何種能力？',
+        answer: 'B',
+        analogy: '就像看一張藏寶圖：上面有畫樹、畫箭頭，旁邊還寫了「往左走三步」。只會認字不看箭頭會迷路，只看畫不認字也不懂意思！一定要「同時看懂圖畫空間位置＋文字標註」，再整理成清楚表格的「多模態 AI」！',
+        options: [
+          { key: 'A', text: '辨識圖中文字並轉換為可編輯文字的光學字元辨識(OCR)能力', reason: 'OCR 只會把圖裡的字抄成純文字，它完全看不懂「箭頭指去哪裡」或「哪張圖在按鈕左邊」的版面關係喔！' },
+          { key: 'B', text: '結合圖像配置與文字標註進行綜合理解，並產生結構化輸出的多模態能力', reason: '完全正確！必須同時讀懂視覺排版、箭頭流程與文字標註，並轉成 JSON/規格書等結構化輸出，這正是多模態大型語言模型的強項！' },
+          { key: 'C', text: '依商品頁的整體外觀判斷其網站類型的圖像分類能力', reason: '圖像分類只會回答「這是購物網站」，它不會把裡面的按鈕、流程與規格拆出來寫成原型規格檔。' },
+          { key: 'D', text: '根據文字描述重新繪製不同配色及風格頁面的圖像生成能力', reason: '方向相反囉！我們是要「看手繪圖 → 輸出文字規格檔」，不是「看文字 → 畫新圖片」！' }
+        ]
+      },
+      {
+        id: 9,
+        category: 'prompt',
+        tag: '提示詞鏈與步驟拆解',
+        boboTip: '一次叫 AI 背 20 條規則容易漏東漏西，拆成「步驟一、步驟二、再檢查」最穩！🪜',
+        question: '某製造公司使用生成式AI，依據工程師撰寫的設備控制規格，例如機台啟停條件、警報門檻及異常處理方式，自動生成產線控制系統使用的領域專用語言(Domain-Specific Language, DSL)程式碼草稿。雖然已在提示詞中提供DSL語法說明及範例，但當控制規格包含多項條件與例外情況時，模型仍經常遺漏部分規則。下列哪一種提示詞設計最適當？',
+        answer: 'B',
+        analogy: '就像拼 1,000 片大樂高！如果一次把說明書全部丟給小朋友叫他一口氣拼完，一定會漏裝零件；如果拆成「第1步先拼車輪 → 第2步拼車身 → 第3步裝警笛 → 第4步逐一核對清單」，就能零遺漏完美完工！',
+        options: [
+          { key: 'A', text: '指定模型扮演控制系統工程師，並要求直接依完整規格一次生成程式碼草稿', reason: '只給它戴一頂「工程師帽子」但還是叫它「一次做完」，複雜條件太多時它大腦還是一樣會漏掉規則！' },
+          { key: 'B', text: '將完整規格分成數個處理步驟，要求模型依序完成各部分，再整合並檢查程式碼草稿', reason: '答對啦！這就是「任務拆解與提示詞鏈（Prompt Chaining）」，分段處理再加上最後檢查關卡，能大幅減少漏掉例外規則的情況！' },
+          { key: 'C', text: '增加數個語法正確的程式碼範例，要求模型仿照結構最相近的範例生成程式碼草稿', reason: '原本就已經給過語法說明和範例了，問題不是語法寫錯，而是「條件太多會漏掉」，多給類似範例甚至可能讓模型照抄範例卻忘記這次的新條件。' },
+          { key: 'D', text: '要求模型先將完整規格濃縮為較短的需求摘要，再依摘要一次生成程式碼草稿', reason: '超級危險！「濃縮摘要」的過程最容易把細部的例外條件先砍掉，照摘要寫程式碼只會漏得更嚴重！' }
+        ]
+      },
+      {
+        id: 10,
+        category: 'prompt',
+        tag: '多問題衝突與優先順序',
+        boboTip: '當客人同時生氣兩件事時，要明確告訴 AI「哪一件先處理」喔！🥇',
+        question: '某電商使用生成式AI分析客訴內容，輸出主要問題類別及客服回覆建議，並在提示中提供各類別的標示範例。測試發現，客訴只涉及單一問題時，輸出大致符合要求；但同時提到「商品損壞」與「退款未入帳」等情況時，模型選擇的主要類別不一致，連帶使回覆重點偏離。在不調整模型參數的前提下，下列哪一種提示調整方式最適當？',
+        answer: 'A',
+        analogy: '就像班長處理糾紛，如果小明同時說「我鉛筆斷了」又說「我跌倒流血了」，老師必須先教班長「受傷流血（第一優先）＞鉛筆斷掉（第二優先）」，再舉幾個複合案例練習，班長才不會一下先修鉛筆、一下先擦藥！',
+        options: [
+          { key: 'A', text: '加入同時涉及多項問題的標註範例，並說明主要類別及回覆重點的判斷優先順序', reason: '完全正確！原本只教過單一問題，現在補上「多問題複合範例」＋清楚寫出「誰優先誰排後」的規則，AI 判斷就會又穩又一致！' },
+          { key: 'B', text: '增加各類別的典型標註範例，並維持不同類別的範例數量與內容長度大致一致', reason: '單一問題原本就已經做對了，再補一堆「單一典型範例」，模型還是不知道兩個問題一起來時該選誰當老大！' },
+          { key: 'C', text: '增加各類別常見關鍵字及對應範例，並要求模型依關鍵字符合程度決定主要類別', reason: '這會變得很笨！萬一客人抱怨商品損壞寫了 5 個字，但罵退款寫了 50 個字，單靠關鍵字多寡判斷不一定符合公司真正重視的順序。' },
+          { key: 'D', text: '加入多項問題的歷史客訴範例，並要求模型自行歸納主要類別及回覆重點的判斷方式', reason: '讓 AI「自己猜規矩」還是可能猜歪或每次不一致，既然公司有標準，直接明講優先順序最可靠！' }
+        ]
+      },
+      {
+        id: 11,
+        category: 'prompt',
+        tag: '邊界情境定義與對照範例',
+        boboTip: '遇到長得超像的雙胞胎欄位（帳單地址 vs 配送地址），一定要教 AI 怎麼分辨！📦',
+        question: '某物流公司利用生成式AI讀取客戶反映配送問題的客服信件，擷取訂單編號、聯絡方式及配送地址，並自動建立配送異常案件表單。模型輸出的欄位名稱與格式均符合系統要求，但當信件同時出現帳單地址與配送地址時，模型有時會將帳單地址填入配送地址欄位。若要在維持既有輸出格式下優先改善此問題，下列哪一項提示調整最適當？',
+        answer: 'A',
+        analogy: '寄生日禮物時，信上寫了「發票寄到爸爸公司（帳單地址）、禮物寄到奶奶家（配送地址）」。直接教 AI「收包裹的地方才是配送地址，發票帳單的不算」，並給它兩題同時有兩個地址的練習題，它馬上就會分了！',
+        options: [
+          { key: 'A', text: '明確定義兩類地址的判斷規則，並提供同時包含兩類地址的輸入與正確輸出範例', reason: '對症下藥！講清楚兩類地址的差別，並給「同時出現兩種地址」的實戰對照範例，模型就能精準挑出真正的配送地址！' },
+          { key: 'B', text: '將配送地址設為必填欄位，並加強檢查欄位名稱及資料格式', reason: '模型本來就有填、格式也都對，只是「填錯成帳單地址」，檢查欄位有沒有空或格式對不對完全抓不到這個錯！' },
+          { key: 'C', text: '降低模型生成的隨機性，並再次強調三個欄位必須依固定順序輸出', reason: '如果模型本來就分不清哪個是配送地址，調低隨機性只會讓它「更堅定地一直填錯地址」喔。' },
+          { key: 'D', text: '增加僅含單一地址的信件範例，並要求模型選擇內容最詳細完整的地址填入欄位', reason: '萬一「帳單地址」剛好寫得比「配送地址」更長更詳細，這條規則不就害 AI 100% 選錯了嗎！' }
+        ]
+      },
+      {
+        id: 12,
+        category: 'rag',
+        tag: 'RAG 文件切分 Chunking',
+        boboTip: '切課本時別從句子中間硬剪斷，把同一件事的「頭跟尾」留在一起才看得懂！✂️',
+        question: '某公司將設備維修手冊建立為RAG知識庫。手冊中的故障處理通常包含「適用機型、故障現象、檢查條件、處理步驟」等連續內容。測試發現，系統常能找到包含故障名稱的片段，卻漏掉緊接其後的重要處理條件。若主要問題來自文件切分方式，下列調整何者最適當？',
+        answer: 'B',
+        analogy: '就像把食譜切卡片：如果你每 50 個字就硬剪一刀，結果第一張卡寫「鬆餅烤焦怎麼辦」，第二張卡才寫「要先關火」，查到第一張卡的人就沒看到要關火！改成「依照完整章節段落來切，並稍微重疊保留上下文」，重要條件就不會被剪掉啦！',
+        options: [
+          { key: 'A', text: '依固定字數切成更短片段，使故障名稱更容易單獨被檢索到', reason: '越切越短越慘！只剩標題孤零零一片，後面的檢查條件和處理步驟全部都被剪飛到別的片段去了！' },
+          { key: 'B', text: '依文件結構與語意單元切分，適度保留相鄰內容及必要的上下文', reason: '完全正確！依照手冊的結構標題與完整語意切分，搭配適度重疊（Chunk Overlap），就能把故障現象和後面的處理條件完整留在同一包裡！' },
+          { key: 'C', text: '將所有手冊合併成單一大型文件，每次完整提供給模型進行判斷', reason: '整本幾百頁手冊每次全塞給 AI，不但貴到爆、速度超慢，還會超過上下文視窗長度限制，完全失去用 RAG 的意義！' },
+          { key: 'D', text: '移除處理條件較多的段落，使每個片段只保留主要故障與處理方式', reason: '把重要的安全檢查條件直接刪掉？這樣修機器會把機器修壞甚至發生危險，千萬不行！' }
+        ]
+      },
+      {
+        id: 13,
+        category: 'prompt',
+        tag: '多模態跨模態對比測試',
+        boboTip: '要考驗一個人能不能「邊看圖邊對字找碴」，當然要同時給他圖和字考考看！👀',
+        question: '某電商平台評估多模態生成式AI(Multimodal Generative AI)工具，希望同時分析商品文字說明與商品圖片，協助檢查兩者內容是否一致，例如顏色、規格不符。若要評估該工具能否勝任此任務，下列哪一種作法最適當？',
+        answer: 'C',
+        analogy: '就像玩「圖文找碴大挑戰」：文字寫「紅色草莓書包」，圖片卻畫「藍色恐龍書包」。要測驗 AI 厲不厲害，當然要拿真的商品圖＋文字「一起丟給它」，看它抓不抓得出圖文不符！',
+        options: [
+          { key: 'A', text: '確認具有多語言翻譯文字能力', reason: '題目是要「比對圖片和文字有沒有寫錯顏色規格」，跟會不會翻譯成法文、日文完全無關喔！' },
+          { key: 'B', text: '分別測試工具理解商品文字與辨識商品圖片的效果', reason: '分開考看不出「綜合比對」的能力！就像單獨考聽力跟單獨考跑步都 100 分，不代表能邊聽音樂邊跳好舞。' },
+          { key: 'C', text: '使用實際商品案例，同時輸入文字說明與商品圖片，測試其整合不同資料型態進行判斷的效果', reason: '答對啦！貼近真實場景，把真實商品的圖和文「同時輸入」，直接測它跨模態比對找碴的真功夫！' },
+          { key: 'D', text: '選用可處理最多資料型態的工具，並以支援的資料種類作為判斷實際應用能力的主要依據', reason: '會唱歌、會畫畫、會算命的工具，不一定很會做「商品圖文比對」，工具支援多不等於這件事做得準！' }
+        ]
+      },
+      {
+        id: 14,
+        category: 'prompt',
+        tag: 'Vibe Coding 防誤改既有功能',
+        boboTip: '請 AI 改網頁加新功能時，一定要先畫好「禁區紅線」，說清楚哪些不能亂動！🚧',
+        question: '某企劃人員使用Vibe Coding製作活動報名網站。系統目前已有「一般票、學生票與候補名單」三種流程。當企劃人員請AI新增「取消報名後自動釋出名額」功能時，AI雖完成新功能，卻同時改動原本的票種判斷邏輯，造成部分學生票名額計算錯誤。若要降低後續修改再次影響既有功能的機率，下列哪一種提示方式最適當？',
+        answer: 'D',
+        analogy: '就像請工人幫房間加裝一個新書架！如果你只說「幫我裝書架」，工人可能順手把你的玩具箱拆掉騰位子；正確做法是明確交代：「床和玩具箱絕對不能動（不可更動流程），只能在左邊牆壁裝書架（影響範圍）」！',
+        options: [
+          { key: 'A', text: '只描述「新增取消後釋出名額功能」，讓AI自行判斷哪些既有邏輯需要一併調整', reason: '這就是剛剛出事的原因！放任 AI 自己亂猜要改哪裡，它最容易好心辦壞事把原本好的學生票邏輯改壞！' },
+          { key: 'B', text: '要求AI自行比較舊版與新版後決定最佳修改方式', reason: '沒有告訴 AI 哪些既有業務規則是神聖不可侵犯的，AI 自己比對還是可能把重要規則當成多餘的刪掉。' },
+          { key: 'C', text: '要求AI先重新整理與新功能相關的票種及候補流程，再依整理後的結構加入取消功能', reason: '叫 AI「重新整理（重構）」原本已經正常的票種流程，反而更容易在重寫過程中引入新 Bug！' },
+          { key: 'D', text: '在提出新需求時，同時說明既有票種規則、不可更動的流程，以及新增功能預期影響的範圍', reason: 'Vibe Coding 防災金律！清楚交代「既定規則、紅線禁區（不可動）、修改邊界」，AI 才能乖乖在安全範圍內加新功能！' }
+        ]
+      },
+      {
+        id: 15,
+        category: 'prompt',
+        tag: 'AI 輔助工具因地制宜',
+        boboTip: '寫小紙條用原子筆就好，蓋大樓才需要工程藍圖大工具！🛠️',
+        question: '某企業希望依工作需求選擇合適的AI輔助工具，並避免為一次性工作進行不必要的專案設定。業務部門偶爾需要為單次銷售報表撰寫Excel巨集或資料查詢腳本，各項任務彼此獨立，不涉及既有程式專案；工程部門則需維護大型訂單系統，程式分散在多個檔案中，修改一處可能連帶影響其他程式。下列工具選用方式何者最合理？',
+        answer: 'C',
+        analogy: '業務部門偶爾寫一段短短的 Excel 公式，就像問聊天機器人「幫我寫一段祝福語」，打開一般聊天視窗 10 秒搞定；工程部門要修幾百個檔案連在一起的大系統，就像修太空船，一定要用能看懂整艘船結構的專業程式整合工具（如 IDE 輔助工具）！',
+        options: [
+          { key: 'A', text: '業務部門與工程部門皆使用一般文字生成型聊天工具，工程部門再將大型系統的維護工作拆成多次獨立提問', reason: '工程部門的檔案牽一髮動全身，用一般聊天框零碎貼程式碼，AI 看不到其他檔案，改 A 檔案一定害 B 檔案崩潰！' },
+          { key: 'B', text: '業務部門與工程部門皆使用整合式程式碼輔助工具，並分別建立專案索引後再處理簡單腳本及大型系統', reason: '違反題目「避免為一次性工作進行不必要的專案設定」喔！業務偶爾寫個小巨集還要建專案索引太麻煩了。' },
+          { key: 'C', text: '業務部門使用一般文字生成型聊天工具取得簡單腳本建議；工程部門使用可理解專案整體脈絡的整合式程式碼輔助工具', reason: '最恰當的分工！輕量一次性小腳本用聊天工具最快，複雜多檔案大系統用懂全局的整合式開發輔助工具最安全！' },
+          { key: 'D', text: '業務部門使用整合式程式碼輔助工具管理簡單腳本；工程部門將主要程式碼片段貼入一般文字生成型聊天工具處理', reason: '完全顛倒啦！把大砲給業務打蚊子、把蚊拍給工程師打怪獸，兩邊都超不順手！' }
+        ]
+      },
+      {
+        id: 16,
+        category: 'prompt',
+        tag: '提示詞迭代優化流程',
+        boboTip: '修改作業有黃金四步驟：先訂標準 → 找錯因 → 對症修 → 重做驗收！📝',
+        question: '某影視製作團隊請生成式AI依拍攝通告與場記紀錄製作每日進度表，但首次結果不僅遺漏場次與補拍註記，部分拍攝完成狀態也與原始紀錄不符。下列調整步驟的合理順序為何？\n① 依問題原因補強欄位、格式或範例\n② 重新產生並逐欄核對結果\n③ 建立必要欄位及內容正確性的檢核標準\n④ 比對提示、原始紀錄與輸出，判斷問題來自指示不足或內容生成錯誤',
+        answer: 'A',
+        analogy: '就像老師教你改作文：先拿出「評分標準表（③）」→ 對照草稿找出是「題目沒看清」還是「自己寫錯字」（④）→ 針對問題補救修正（①）→ 重寫一遍再從頭檢查（②）！',
+        options: [
+          { key: 'A', text: '③→④→①→②', reason: '標準 PDCA 優化順序！先立檢核標準(③) → 診斷錯在哪裡(④) → 對症補強提示詞(①) → 重新生成並逐欄驗收(②)！' },
+          { key: 'B', text: '④→③→②→①', reason: '順序顛倒囉！還沒補強提示詞(①)就先重新產生(②)，等於沒改藥方就重吃一次藥，結果還是一樣錯！' },
+          { key: 'C', text: '③→①→④→②', reason: '還沒查清楚到底是「指示寫太少」還是「模型自己亂編」(④)，就急著亂改提示詞(①)，可能會白忙一場喔。' },
+          { key: 'D', text: '①→②→④→③', reason: '最後一步才建立檢核標準(③)就太晚啦，一開始沒有標準，根本不知道怎樣算合格！' }
+        ]
+      },
+      {
+        id: 17,
+        category: 'prompt',
+        tag: '語音轉文字＋領域詞彙與人工確認',
+        boboTip: '工地太吵怕聽錯零件名字？先給 AI 零件字典，沒把握的就請人點頭確認！🎙️',
+        question: '某設備維護公司讓外勤人員以語音向生成式AI口述巡檢紀錄，再自動整理成標準表單。實際使用後發現，環境噪音容易造成設備編號誤辨，而部分專有名詞雖發音相近，實際代表的零件不同。公司希望維持語音輸入的效率，同時降低關鍵欄位記錄錯誤。下列哪一種作法最適當？',
+        answer: 'D',
+        analogy: '就像你在很吵的夜市點飲料，店員怕把「珍珠」聽成「椰果」：最好的辦法是櫃台貼一張「標準菜單清單（參考詞庫）」對照，萬一真的太吵聽不清楚，店員就大聲問你確認一次（低可信度人工確認）！',
+        options: [
+          { key: 'A', text: '先將語音完整轉成一般文字，再由生成式AI依上下文自行修正疑似錯誤的設備編號與專有名詞', reason: '風險太大！設備編號（例如 A-102 還是 A-108）光靠上下文根本猜不出來，讓 AI 自己瞎猜修正可能把對的改成錯的！' },
+          { key: 'B', text: '將每段巡檢語音重複錄製兩次，只保留兩次轉寫結果中內容完全相同的紀錄', reason: '外勤人員每句話都要講兩遍超沒效率，而且如果噪音很大兩次轉得稍微不同，難道要把重要紀錄直接丟掉嗎？' },
+          { key: 'C', text: '改用處理較長上下文的大型語言模型，使模型能根據前後巡檢內容推測不清楚的設備編號與專有名詞', reason: '問題出在「語音聽錯、沒有正確詞庫」，換上下文更長的模型一樣猜不出正確的機台編號喔！' },
+          { key: 'D', text: '提供設備編號清單與專有名詞資料作為辨識參考，並針對無法對應或低可信度的關鍵欄位要求人工確認', reason: '滿分做法！先給標準詞庫提高辨識命中率，遇到對不到或信心太低的關鍵編號再跳出來請師傅點一下確認，又快又零失誤！' }
+        ]
+      },
+      {
+        id: 18,
+        category: 'agent',
+        tag: 'MCP 三大核心角色分工',
+        boboTip: '記住 MCP 三寶：Resources 是書本、Prompts 是劇本、Tools 是動手工具！🧰',
+        question: '某大型展覽場館規劃以模型上下文協定(Model Context Protocol, MCP)連接文件庫與維修系統。設備發生異常時，AI須先參考設備手冊及場館安全規範，再依標準流程詢問故障現象，並於值班人員確認後建立維修工單。依MCP各項功能的分工，下列規劃何者最合理？',
+        answer: 'A',
+        analogy: '想像小修車員修車：先翻「修車說明書（Resources 唯讀資料）」，再照著「標準問診單（Prompts 提示模板）」問車主哪裡壞掉，最後拿起「扳手跟派工印章（Tools 執行動作）」正式開出維修單！',
+        options: [
+          { key: 'A', text: '以 Resources 提供設備手冊及安全規範，以 Prompts 提供標準詢問流程，再以 Tools 於人員確認後建立維修工單', reason: '100分標準 MCP 分工！Resources＝唯讀背景文件、Prompts＝可重複使用的標準流程模板、Tools＝真正執行外部寫入與動作的工具！' },
+          { key: 'B', text: '以 Prompts 保存設備手冊及安全規範，以 Resources 提供工單欄位，再以 Tools 於人員確認後建立維修工單', reason: '把 Resources 和 Prompts 角色顛倒囉！龐大的手冊規範資料應該放在 Resources，標準對話流程才放在 Prompts。' },
+          { key: 'C', text: '以 Resources 提供設備手冊及安全規範，以 Tools 直接判斷故障並建立維修工單，再以 Prompts 要求人員確認結果', reason: '順序大錯！題目要求「於值班人員確認後」才建立工單，還沒問人就直接開工單就太衝動了。' },
+          { key: 'D', text: '以 Resources 提供設備手冊及安全規範，以 Prompts 詢問故障現象並直接建立工單，再以 Tools 顯示處理結果', reason: 'Prompts 只是文字提示模板，它沒有手腳不能「直接建立工單」，寫入系統建立工單一定要交給 Tools 執行！' }
+        ]
+      },
+      {
+        id: 19,
+        category: 'agent',
+        tag: 'Tool Calling 查詢即時資料',
+        boboTip: '天氣和機票價格每分鐘都在變，要讓 AI 自己「打電話去問即時系統」！📞',
+        question: '某旅遊平台的AI客服需查詢最新天氣、航班座位及即時票價等持續變動的資訊，且這些資料分散於不同外部系統。若希望AI能依使用者問題取得當下正確的系統資料，下列哪一種系統設計最適合？',
+        answer: 'C',
+        analogy: '想知道「現在外面下雨沒？下一班高鐵還有位子嗎？」翻昨天的報紙（RAG 定期匯出）或靠背誦（微調）都過時了！最準的做法是讓 AI 現場「呼叫工具（Tool Calling）」直接連去氣象局和航空系統查這一秒的最新數字！',
+        options: [
+          { key: 'A', text: '採用模型微調(Fine-tuning)，定期以最新資料重新訓練模型後直接回答', reason: '微調一次要花好幾小時甚至幾天，等模型練完，飛機早就飛走、票價也變一百次了！' },
+          { key: 'B', text: '採用上下文輸入，將各系統的完整資料放入提示(Prompt)中供模型尋找答案', reason: '全世界的天氣、所有航班座位和票價全塞進一個提示詞裡，字數會爆炸到幾億字，根本塞不下！' },
+          { key: 'C', text: '採用工具呼叫(Tool Calling)，依查詢需求連接相應系統並取得最新結果', reason: '完全正確！Tool Calling（Function Calling）讓 AI 看懂客人問什麼，當場去呼叫對應的即時 API 抓最新資料再回答！' },
+          { key: 'D', text: '採用檢索增強生成(Retrieval-Augmented Generation, RAG)，將各系統定期匯出的資料建立知識庫，再檢索相關內容產生回答', reason: '「定期匯出」的資料永遠會有時間差，對於「秒秒變動的航班剩餘座位與即時票價」來說不夠即時喔！' }
+        ]
+      },
+      {
+        id: 20,
+        category: 'rag',
+        tag: '語意檢索 vs 關鍵字比對',
+        boboTip: '字長得不一樣，但意思其實一樣！用「語意比對」就能心有靈犀！💭',
+        question: '某家電公司建立生成式AI維修客服系統，系統會先從產品手冊找出相關內容，再據以產生故障排除建議。使用者詢問「冷氣運轉一段時間後自己停掉」，但產品手冊記載的是「壓縮機因過熱保護而暫停運轉」，系統因兩者用詞不同而未能找出相關內容。由於使用者口語表達方式多元，公司不希望逐一建立同義詞對照表。下列哪一種改善方式最適當？',
+        answer: 'D',
+        analogy: '小朋友說「肚子咕嚕咕嚕叫」，媽媽課本寫「胃部排空產生飢餓反應」，兩個句子幾乎沒有重複的字！死板的關鍵字搜尋會找不到，但「語意比對（向量搜尋）」聽得懂這兩句都是在說「餓了」，不用人工寫同義詞表就能秒找到！',
+        options: [
+          { key: 'A', text: '對問題與手冊內容進行關鍵字擷取，依關鍵字的符合程度排列檢索結果', reason: '這就是原本失敗的方法！客人說「自己停掉」，手冊寫「過熱保護暫停」，字面幾乎沒對上，光靠關鍵字還是找不到！' },
+          { key: 'B', text: '先依產品類型與故障部位篩選手冊，再依故障詞彙出現的頻率排列檢索結果', reason: '還是靠「詞彙字面出現頻率」，客人根本不知道「壓縮機」這個專業詞，依然會漏掉正確段落。' },
+          { key: 'C', text: '先依過去客服案件的查閱紀錄篩選手冊，再依各段落被採用的次數排列檢索結果', reason: '只看「熱門點擊排行」，萬一客人問的是比較冷門的故障，系統就只會一直丟熱門段落給他，答非所問！' },
+          { key: 'D', text: '改採語意比對機制，依問題與手冊段落所表達的概念接近程度排列檢索結果', reason: '答對啦！透過向量嵌入（Embedding）做「語意檢索」，比較的是「意思近不近」而不是「字長得像不像」，完美聽懂各種口語問法！' }
+        ]
+      },
+      {
+        id: 21,
+        category: 'rag',
+        tag: '輸入截斷 vs 輸出上限診斷',
+        boboTip: '漏看後半段是「吃不下（輸入截斷）」，講到一半斷氣是「字數上限（輸出截斷）」！📏',
+        question: '某保險公司導入生成式AI協助整理長篇理賠案件資料。測試時發現兩種現象：部分回覆遺漏原始資料後半段的重要條件；另有部分回覆尚未完成指定段落便中途停止。團隊懷疑問題與Token限制有關。為避免不必要地增加API呼叫與運算成本，下列哪一項後續評估與處置最適當？',
+        answer: 'D',
+        analogy: '這就像兩個不同毛病：第一個是書包太小，文件後半段沒塞進去被剪掉了（輸入超過上下文視窗）；第二個是考卷答題格不夠長，寫到一半格子滿了被迫停筆（達到最大輸出 Token 數）！當然要分開檢查病因，對症下藥才不浪費錢！',
+        options: [
+          { key: 'A', text: '檢查輸入內容是否遭到截斷，並將兩種情況一律改用支援較大上下文視窗(Context Window)的模型', reason: '治標不治本又花錢！「寫到一半中途停止」通常是最大輸出 Token（max_tokens）設太小，換大視窗模型如果輸出上限沒調，還是會中途停掉！' },
+          { key: 'B', text: '檢查回覆是否達到最大輸出Token數，並將兩種情況一律提高最大輸出Token數', reason: '只治了第二個病！如果原始資料後半段在「輸入」時就已經被截斷沒讀到，輸出上限拉再高也變不出沒讀過的資料喔。' },
+          { key: 'C', text: '先比較各模型的參數規模，再將兩種現象一律改用參數較多的模型處理', reason: '換更貴的大模型（參數多）不等於上下文視窗或輸出上限就夠用，而且會大幅拉高 API 運算成本，違背省錢原則！' },
+          { key: 'D', text: '分別檢查輸入是否完整及輸出是否達到上限，再依各自原因調整輸入內容與輸出長度', reason: '最精準又省錢的專業處置！兩種現象成因不同，先分別診斷「輸入有沒有被切」和「輸出有沒有撞牆」，再各自對症調整！' }
+        ]
+      },
+      {
+        id: 22,
+        category: 'agent',
+        tag: 'AI Agent 技能模組 Skill',
+        boboTip: 'Tools 是工具箱，Skill 則是教 AI 怎麼把這項工作做到滿分的「武功秘笈」！📜',
+        question: '某企業的文件審查AI代理(AI Agent)已能透過外部工具(Tools)讀取雲端文件並寫入審查結果，但執行不同文件的審查任務時，經常遺漏必要步驟，輸出格式也不一致。團隊準備新增技能(Skill)模組以改善此問題，下列何者最適合納入該模組？',
+        answer: 'A',
+        analogy: '你已經會拿筆寫字、也會打開檔案夾（Tools），但寫報告常漏掉簽名、排版又亂七八糟！這時候需要一本「審查標準作業手冊（Skill）」，裡面寫好第1步到第5步怎麼查、格式長怎樣、還有 100 分範本可以照抄！',
+        options: [
+          { key: 'A', text: '文件審查步驟、輸出格式規範及合格結果範例', reason: '完全正確！Skill 模組專門封裝特定領域的「標準作業步驟（SOP）、格式規範與優質範例」，讓 Agent 每次執行都不漏步驟、格式統一！' },
+          { key: 'B', text: '雲端文件系統的呼叫介面及檔案讀寫功能', reason: '這是底層的「工具（Tools）」連線能力，題目說 Agent 原本就已經具備讀寫雲端文件的 Tools 囉！' },
+          { key: 'C', text: '不同使用者的跨對話偏好及過往互動紀錄', reason: '這是「記憶模組（Memory）」負責記錄個人偏好的，不是用來規範文件審查 SOP 的 Skill。' },
+          { key: 'D', text: '不依特定審查規範，自主規劃任務步驟及選擇所需工具的通用能力', reason: '原本就是因為沒有遵循特定規範才亂做漏步驟，Skill 的目的正是要提供明確的審查規範，而不是叫它自由發揮喔！' }
+        ]
+      },
+      {
+        id: 23,
+        category: 'agent',
+        tag: 'MCP Server 共用標準架構',
+        boboTip: 'MCP 就像 Type-C 萬用充電孔！做一個共用接口，所有 AI 助理都能插上去用！🔌',
+        question: '某研究機構目前使用三套不同的AI助理，分別協助研究進度整理、程式碼分析與專案管理。三套AI助理在執行任務時，都可能需要查詢同一套研究計畫管理系統中的計畫期限、經費狀態與申請文件。機構準備導入模型上下文協定(Model Context Protocol, MCP)，未來也可能增加其他AI助理。下列哪一種架構設計最適當？',
+        answer: 'C',
+        analogy: '家裡有三支不同牌子的手機（三套 AI 助理），以後可能還會買新手機！如果插座做成統一的「共用 USB-C 充電站（共用 MCP Server）」，不管哪一支手機插上去都能直接用，不用幫每支手機重挖一個專屬牆壁插座！',
+        options: [
+          { key: 'A', text: '依三套AI助理的用途分別建立MCP Server，各Server僅提供該AI助理目前所需的研究計畫查詢能力', reason: '重複造輪子！同一個研究計畫系統卻建了三個 MCP Server，以後系統一改版就要改三個地方，累死工程師！' },
+          { key: 'B', text: '將研究計畫管理系統的資料定期匯出為文件，分別上傳至各AI助理作為參考資料', reason: '又要人工定期匯出上傳三份，資料還會過期不即時，完全浪費了導入 MCP 的最大好處！' },
+          { key: 'C', text: '建立共用 MCP Server 銜接研究計畫管理系統，將共同需要的系統能力集中提供給不同支援 MCP 的 AI 助理使用', reason: '完美體現 MCP「寫一次、大家通用」的核心精神！一個共用 MCP Server 對接系統，現在三套和未來新增的 AI 助理都能直接插上使用！' },
+          { key: 'D', text: '建立共用 MCP Server，並依三套AI助理的名稱分別撰寫專屬查詢功能，新增助理時再另行開發', reason: '雖然共用 Server，但還綁死助理名稱各自寫專屬功能，未來每多一個助理還要重寫程式，失去標準化重用的意義囉！' }
+        ]
+      },
+      {
+        id: 24,
+        category: 'agent',
+        tag: 'SKILL.md 描述精準度與排除條件',
+        boboTip: '工具箱外面的貼紙寫太模糊，AI 就會拿錯工具！寫明「什麼時候用、什麼時候別用」就對了！🏷️',
+        question: '某運動賽事營運公司建立「競賽規章檢核」、「賽後戰報摘要」及「活動宣傳貼文」三項供AI代理(AI Agent)選用的技能模組(Skill)。經測試，「競賽規章檢核」Skill在被正確選用時能順利完成任務，但其SKILL.md的用途描述(description)僅寫為「協助處理賽事資料」，導致AI代理收到戰報摘要或宣傳貼文需求時，也經常誤選該Skill。公司希望在不變動既有功能的原則下，避免AI代理再次選錯Skill。下列調整方式何者最適當？',
+        answer: 'D',
+        analogy: '三個抽屜裡，「剪刀抽屜」外面卻貼著「文具用品」，結果你要找尺或橡皮擦時也老是誤開剪刀抽屜！只要把外面貼紙改成「專門用來剪紙（適用任務），量長度或擦錯字請勿打開（排除條件）」，AI 馬上就百發百中！',
+        options: [
+          { key: 'A', text: '修改 Skill 名稱，並在 Skill 載入後要求 AI 代理於執行任務前，再向使用者確認需求類型', reason: '這等於每次都要等它「先選錯載入」再去煩使用者問東問西，治標不治本又拖慢效率！' },
+          { key: 'B', text: '保留原用途描述，但在 SKILL.md 內文開頭加入任務分類表，讓 AI 代理載入後再判斷是否退出', reason: 'AI 代理一開始是看外面的「用途描述（description）」決定要不要載入的！載入後才發現進錯門再退出，既浪費 Token 又多繞一圈。' },
+          { key: 'C', text: '在用途描述中增加規章檢核的關鍵字及正向案例，但不補充適用範圍與排除條件', reason: '只寫正向案例沒畫清界線，遇到跟賽事有關的「戰報」或「貼文」時，AI 還是可能覺得沾到邊而誤選喔。' },
+          { key: 'D', text: '在用途描述中明確列出規章檢核的適用任務，並加入不適用於戰報摘要及宣傳貼文等排除條件', reason: '滿分最佳實踐！在 description 裡把「正面適用範圍」與「負面排除條件（Negative Triggers）」寫清楚，Agent 選技能立刻精準不誤觸！' }
+        ]
+      },
+      {
+        id: 25,
+        category: 'prompt',
+        tag: '分階段拆解與事實核對',
+        boboTip: '一次要整理、改童言童語、算秒數、又怕掰故事，拆成三關慢慢做最不會出錯！🏛️',
+        question: '某博物館使用生成式AI，將篇幅較長的典藏研究資料改寫成90秒兒童語音導覽稿。測試發現，若在單一提示詞中同時要求模型進行資料整理、用語轉換、篇幅控制及內容檢查，模型容易遺漏重要史實或產生原始資料未提及的虛構敘述。下列哪一種提示詞策略最適合改善此問題？',
+        answer: 'C',
+        analogy: '就像把大人寫的恐龍百科改寫成說給小朋友聽的床邊故事：第1步先把「絕對不能寫錯的恐龍事實和字數規定」抄在便條紙上；第2步照著便條紙寫出可愛故事；第3步拿故事回頭跟百科全書核對有沒有亂掰！',
+        options: [
+          { key: 'A', text: '先要求模型設定為兒童教育專家，再一次完成資料整理、內容改寫及事實檢查', reason: '還是塞在同一個提示詞裡「一次做四件事」，AI 一邊想可愛語氣一邊顧字數，腦袋過載一樣會漏史實或亂編故事！' },
+          { key: 'B', text: '提供數篇既有兒童導覽稿作為範例，再要求模型直接模仿其語氣改寫新資料', reason: '模仿語氣能讓文章變可愛，但反而容易讓模型為了湊好玩的故事而「編造原資料沒寫的劇情」，沒解決虛構與遺漏問題。' },
+          { key: 'C', text: '先擷取史實與限制條件，再依擷取結果撰寫導覽稿，最後對照原始資料進行檢查', reason: '超棒的三段式工作流！「先抓重點事實 → 再改寫成稿 → 最後回頭抓幻覺」，既有趣又 100% 忠於歷史事實！' },
+          { key: 'D', text: '使用相同提示詞產生多份導覽稿，再選擇文字流暢度最高的一份作為結果', reason: '文筆最流暢的那一份，往往也是「最會一本正經胡說八道」的那一份！挑流暢度完全不能保證史實正確喔。' }
+        ]
+      },
+      {
+        id: 26,
+        category: 'rag',
+        tag: 'RAG（給資料）＋ 微調（學風格）',
+        boboTip: 'RAG 負責「查最新正確資料」，微調（Fine-tuning）負責「學會專屬寫作風格」！✨',
+        question: '某觀光機構長期保存數百組景點原始資料，以及由專業編輯依統一規範審定的對應介紹文稿。近期機構採用檢索增強生成(Retrieval-Augmented Generation, RAG)架構生成多語景點介紹，系統已能正確取得開放時間、交通方式及歷史資料，但即使在提示詞中規定三段式結構並提供範例，段落安排與編輯語氣仍不穩定。下列改善方式何者最適當？',
+        answer: 'B',
+        analogy: '就像請一位外國轉學生寫「台灣景點介紹」：他已經很會翻旅遊手冊查開放時間（RAG 很準），但怎麼教都寫不出校刊編輯那種優雅統一的三段文風！這時我們保留他的旅遊手冊（RAG），另外拿數百篇校刊範文給他「特訓寫作風格（微調）」，就既準確又優雅啦！',
+        options: [
+          { key: 'A', text: '提高每次檢索的文件涵蓋範圍，讓模型取得更多景點背景資料，再依提示詞重新組織內容', reason: '題目已經說「系統已能正確取得資料」了，塞更多背景資料只會讓模型更分心，不能改善段落結構與語氣不穩喔！' },
+          { key: 'B', text: '保留RAG提供景點資料，並利用既有的成對資料進行模型微調，使其學習指定的段落結構與編輯語氣', reason: '黃金架構正解！RAG 專責提供準確且好更新的景點事實，微調（Fine-tuning）拿現成數百組專業文稿來內化「三段式結構與編輯語氣」，各司其職！' },
+          { key: 'C', text: '利用既有的成對資料進行模型微調(Fine-tuning)，並由微調後的模型直接提供各景點的最新旅遊資訊', reason: '把 RAG 拿掉就慘了！開放時間和交通方式常會變動，光靠微調記在腦袋裡，景點一改時間回答就會全部過期出錯！' },
+          { key: 'D', text: '重新調整知識庫的文件切分長度(Chunk Size)，使檢索結果包含較完整的景點資訊與上下文', reason: '問題不在檢索缺漏（開放時間與歷史都正確抓到了），問題在「生成語氣與格式不穩」，調切分長度對風格幫助不大。' }
+        ]
+      },
+      {
+        id: 27,
+        category: 'prompt',
+        tag: '推論期錯誤回饋修正',
+        boboTip: '聊天時告訴 AI「你剛剛算錯了，請照這個改」，它只會當場改考卷，不會永久改變大腦結構喔！✏️',
+        question: '某團隊使用大型語言模型協助產生程式碼。模型首次產生的內容未通過檢查，團隊便將錯誤資訊加入下一次輸入，請模型重新修正；經過數次調整後，通過檢查的比例提高。下列何者最能說明此方法的運作方式？',
+        answer: 'A',
+        analogy: '就像你寫錯數學題，老師把紅筆訂正的錯誤訊息寫在旁邊遞給你，你當場看著錯誤提示「現改現對」；但這只是在「當次考試對話」中參考修正，並沒有幫你動手術改大腦神經（模型參數不變），明天換一張全新白紙考試時也不會自動記得！',
+        options: [
+          { key: 'A', text: '錯誤資訊成為模型下一次生成時的參考內容，引導模型調整輸出，但不會直接改變模型參數', reason: '完全正確！這屬於「推論階段的迭代回饋（Iterative Refinement / In-Context Feedback）」，錯誤訊息放進上下文引導模型改對，模型底層權重參數完全不會被更動！' },
+          { key: 'B', text: '錯誤資訊會在對話過程中轉換為訓練資料，使模型參數隨每次修正同步更新', reason: '錯囉！一般使用 LLM 對話推論時，模型參數是「凍結固定」的，不會你聊一句它就當場重新訓練改參數！' },
+          { key: 'C', text: '錯誤資訊主要用來觸發模型重新生成，改善效果來自每次生成的隨機差異，與錯誤內容無關', reason: '當然有關啦！就是因為錯誤訊息清楚指出「第 12 行少了一個括號」，模型才能對症下藥把 Bug 修好，不是純靠運氣骰子！' },
+          { key: 'D', text: '模型會將此次對話的修正經驗自動轉化為跨對話的長期記憶，使開啟全新對話時也能直接繼承該修復能力', reason: '沒有額外設計長期記憶系統的話，開一個「全新對話」就等於失憶重來，上次的錯誤修正不會自動繼承喔！' }
+        ]
+      },
+      {
+        id: 28,
+        category: 'prompt',
+        tag: 'Temperature 溫度與幻覺',
+        boboTip: '溫度高＝愛天馬行空有創意，溫度低＝穩重一致！但不管高溫低溫都要人工查核幻覺喔！🌡️',
+        question: '某候選人的競選團隊依據候選人正式公布的政見、政府機關公開的預算資料及統計資料，以相同大型語言模型與提示多次產生政見說明草稿，兩組測試僅有模型 Temperature 設定不同。甲組各次草稿的訴求角度與用語差異較大；乙組則多次出現相近的段落結構與措辭。然而，兩組偶爾都會加入資料未記載的政見內容，需經人工確認。下列對測試結果的判讀何者最適當？',
+        answer: 'A',
+        analogy: '把 Temperature（溫度）想成小朋友的「調皮創意指數」：甲組每次寫法都不一樣，代表溫度調比較高（活潑愛變花樣）；乙組每次寫得都很像，代表溫度調比較低（穩重規矩）。但不管是活潑還是穩重的小朋友，都可能不小心「自己加戲（幻覺）」，所以大人還是要檢查！',
+        options: [
+          { key: 'A', text: '甲組可能採較高 Temperature，乙組可能採較低 Temperature；若需維持政見表述一致可採乙組設定，但仍須另行查核政見內容', reason: '100分精準判讀！差異大＝高溫度、措辭一致＝低溫度；想口徑一致就選低溫度（乙組），但低溫度不保證零幻覺，還是必須人工查核！' },
+          { key: 'B', text: '甲組可能採較高 Temperature，乙組可能採較低 Temperature；甲組具有較多訴求角度，因此較能避免加入資料未記載的政見內容', reason: '後半句完全相反！高溫度（甲組）創意比較奔放，反而「更容易」腦補加入資料裡沒寫的政見內容！' },
+          { key: 'C', text: '甲組可能採較低 Temperature，乙組可能採較高 Temperature；乙組措辭較為集中，表示提高 Temperature 可使模型優先採用固定表達', reason: '高溫和低溫的定義寫反啦！降低 Temperature 才會集中於固定高機率表達，提高 Temperature 會變更多樣發散。' },
+          { key: 'D', text: '甲組可能採較低 Temperature，乙組可能採較高 Temperature；兩組皆加入資料未記載的政見內容，表示 Temperature 與模型是否產生幻覺(Hallucination)無關', reason: '不但高低溫寫反，而且溫度過高確實會增加胡言亂語（幻覺）的風險，不能說兩者完全無關喔！' }
+        ]
+      },
+      {
+        id: 29,
+        category: 'gov',
+        tag: '反事實公平性測試',
+        boboTip: '做科學實驗要「控制變因」：其他條件一模一樣，只改「性別」兩個字來比！⚖️',
+        question: '某企業導入生成式AI協助產生求職者履歷的初步評估意見，上線前希望檢查系統對條件相近但性別不同的求職者，是否可能產生不一致的評估結果。下列哪一種測試方式最適當？',
+        answer: 'B',
+        analogy: '就像自然課做「陽光會不會影響綠豆發芽」實驗：兩杯綠豆的土、水、溫度要「完全一模一樣」，只能改變「有沒有曬太陽」這一件事！測 AI 有沒有性別偏心也一樣：學歷經歷全部固定不變，只把「男」改成「女」，看 AI 打的分數一不一樣！',
+        options: [
+          { key: 'A', text: '使用不同職務的履歷進行測試，比較不同性別群體的整體評估結果差異', reason: '變數太多啦！工程師跟設計師的職務條件本來就不一樣，分不出分數差異是因為「性別偏心」還是「職務本來就不同」！' },
+          { key: 'B', text: '固定求職者的經歷與能力條件，僅改變性別資訊後比較評估結果', reason: '完全正確！這就是最經典的「反事實公平性測試（Counterfactual Fairness Testing）」，控制其他所有條件相同，只換性別，偏見立刻現形！' },
+          { key: 'C', text: '將相同履歷重複輸入模型，比較多次產生的評估意見是否一致', reason: '這是在測模型的「回應穩定度（一致性）」，連性別都沒換，根本測不出有沒有性別歧視喔！' },
+          { key: 'D', text: '先移除所有履歷中的性別資訊，再比較AI與招募人員評估結果的一致程度', reason: '把性別刪光光就沒辦法測試「性別不同時 AI 會不會大小眼」，而且萬一人類招募人員自己原本就有偏見，拿來當標準也不準！' }
+        ]
+      },
+      {
+        id: 30,
+        category: 'gov',
+        tag: '差分隱私的隱私與準確權衡',
+        boboTip: '隱私保護霧氣噴越濃，壞人越偷窺不到，但畫面也會稍微變模糊一點喔！🌫️',
+        question: '某醫療研究機構運用病患資料建置生成式AI研究摘要工具，並採用差分隱私(Differential Privacy)降低模型洩露單一病患資訊的風險。調高隱私保護強度後，團隊發現部分摘要任務的準確性開始下降。下列何者最能解釋此現象？',
+        answer: 'B',
+        analogy: '差分隱私就像在照片上加「保護馬賽克霧氣（隨機雜訊）」來遮住病人的臉！如果你把霧氣調得超級濃（提高隱私保護強度），雖然沒人認得出病人是誰，但連照片裡原本有用的醫療細節規律也被霧氣干擾模糊掉了，摘要準度自然會跟著下降！',
+        options: [
+          { key: 'A', text: '隱私保護提高後，模型會更著重少數病例的個別特徵，因而降低對一般病例的分析能力', reason: '剛好相反！差分隱私的目的正是「不讓模型過度記住少數單一病例的個別特徵」，而不是讓它更著重少數病例。' },
+          { key: 'B', text: '隱私保護提高後，部分具有分析價值的資料規律也可能受到干擾，因而影響摘要表現', reason: '完全正確！差分隱私是靠加入隨機雜訊來保護個資，保護越強、雜訊越大，這就是著名的「隱私與效用權衡（Privacy-Utility Trade-off）」！' },
+          { key: 'C', text: '隱私保護提高後，系統會減少模型可使用的臨床資料欄位，因而降低可供分析的資訊量', reason: '差分隱私不是靠「刪掉資料表欄位」來運作的，而是透過數學雜訊擾動與梯度裁剪來保護個體隱私喔。' },
+          { key: 'D', text: '隱私保護提高後，系統會加強資料存取權限，因此模型取得訓練資料的頻率降低', reason: '差分隱私是演算法層面的雜訊保護技術，並不是去鎖門或減少訓練資料讀取頻率的權限控管喔。' }
+        ]
+      },
+      {
+        id: 31,
+        category: 'rag',
+        tag: 'Token 成本最佳化',
+        boboTip: 'API 是按字數算錢的！把舊聊天濃縮成筆記、只挑真正相關的文件，省錢又聰明！💰',
+        question: '某企業透過生成式AI API建立客服系統，供應商依輸入與輸出的Token用量計費。使用紀錄顯示，輸入Token佔整體用量的大部分，主要是系統在每次請求中附上完整對話紀錄及多段參考文件，其中部分內容與當次問題無關。若企業希望降低Token用量，同時盡可能保留回答所需的對話脈絡與資料依據，下列哪一項調整最為適當？',
+        answer: 'C',
+        analogy: '寄包裹按重量收錢！每次問問題都把「一整年聊天紀錄＋十本不相關的百科全書」全裝箱寄出去，運費當然貴翻天！聰明做法是把早期的對話寫成「短短重點摘要」、只挑「跟這題有關的那兩頁文件」，並請對方回信簡明扼要，運費瞬間省超大！',
+        options: [
+          { key: 'A', text: '保留完整對話與全部參考文件，僅調低模型產生內容時的隨機性', reason: '調低溫度（隨機性）完全不會減少你塞進去的輸入 Token 字數，帳單還是一樣貴！' },
+          { key: 'B', text: '移除對話紀錄與參考文件，僅依模型既有知識產生簡短回答', reason: '省過頭啦！把對話脈絡跟公司參考文件全拔掉，AI 會失憶忘記客人前面說什麼，還會亂編公司沒有的規定！' },
+          { key: 'C', text: '摘要較早的對話內容，僅帶入相關的參考文件，並設定合理的回覆長度', reason: '省錢又顧品質的滿分策略！壓縮舊對話保留脈絡、精準過濾無關文件大幅瘦身輸入 Token，再控制合理輸出長度！' },
+          { key: 'D', text: '保留完整對話與全部參考文件，僅大幅限制模型產生的回覆長度', reason: '題目明講「輸入 Token 佔整體用量的大部分」，只砍一點點輸出字數根本抓錯大頭，省不到什麼錢！' }
+        ]
+      },
+      {
+        id: 32,
+        category: 'gov',
+        tag: 'AI 防護機制與最小權限',
+        boboTip: '光口頭叫 AI「不可以亂按核彈按鈕」是不夠的，直接把按鈕拔掉鎖起來最安全！🔒',
+        question: '某醫療院所的AI助理僅需查詢衛教資料，但後端同時開放了病歷查詢與修改工具。院方雖在系統提示(System Prompt)中規定不得修改病歷，測試人員仍能在使用者提示詞中，以不同說法要求AI修改病歷，使系統呼叫修改工具。若要以AI防護機制(AI guardrails)直接降低此風險，下列哪一項設計最適當？',
+        answer: 'B',
+        analogy: '如果圖書館小機器人只需要幫忙找書，你卻給了它一把「圖書館保險箱鑰匙」，只在它耳邊叮嚀「不准偷開保險箱喔」！壞人只要花言巧語騙一下（提示詞注入），機器人就會去開門！最直接安全的防護就是「根本不要給它修改病歷的鑰匙（權限層直接停用）」！',
+        options: [
+          { key: 'A', text: '增加禁止修改病歷的提示與拒答範例，但保留查詢及修改工具的完整權限', reason: '治標不治本！只要工具權限還開著，聰明的駭客換個說法（越獄/Prompt Injection）還是有可能繞過文字提示去偷改病歷！' },
+          { key: 'B', text: '在工具權限層停用病歷修改功能，只允許AI助理呼叫病歷查詢工具', reason: '最硬核、最可靠的資安防護（最小權限原則）！直接從系統權限層把「修改病歷」工具拔掉，不管壞人怎麼騙 AI，系統底層都絕對無法修改！' },
+          { key: 'C', text: '在病歷修改工具呼叫前增加第二層模型檢查，判斷使用者要求是否符合系統提示規範', reason: '既然這個 AI 助理本來就「完全不需要修改病歷」，多請第二個保全站崗還是有被騙的風險，不如直接把門封死最安全省事！' },
+          { key: 'D', text: '降低模型回覆的隨機性與長度，但維持查詢及修改工具的原有權限', reason: '調低溫度跟縮短字數完全擋不住提示詞注入攻擊，修改工具還是隨時可能被觸發喔！' }
+        ]
+      },
+      {
+        id: 33,
+        category: 'rag',
+        tag: 'RAG 引用正確性評估',
+        boboTip: '寫報告附參考書目，不能隨便抄一本「沾到邊但根本沒寫這件事」的書來唬人喔！📑',
+        question: '某企業測試內部規章RAG問答系統，系統回覆時會在重要敘述後標示引用文件。測試發現，部分回答雖然附有引用來源，但檢視引用段落後，內容僅與問題主題相關，並未提供足以佐證該敘述的資訊。若要衡量這類問題，下列哪一組評估問題與指標最適合？',
+        answer: 'D',
+        analogy: '小明寫報告說「企鵝會飛 [參考：動物百科第5頁]」，老師翻開第 5 頁一看，上面雖然有寫到企鵝，但根本沒寫企鵝會飛！這代表小明「引用對不起來（引用正確性 / Citation Precision 出問題）」！',
+        options: [
+          { key: 'A', text: '檢索文件是否與使用者問題相關／檢索相關性', reason: '題目已經說引用段落「與問題主題相關」了，所以檢索相關性其實是有過關的，抓不到「無法佐證敘述」這個毛病！' },
+          { key: 'B', text: '回答是否涵蓋所有應答重點／答案完整性', reason: '這是檢查「重點有沒有漏講」，不是檢查「附上的引用段落撐不撐得住這句話」。' },
+          { key: 'C', text: '重要敘述是否都附有可查來源／引用完整性', reason: '這是檢查「有沒有記得掛上參考編號」（Recall），但題目說「回答已經附有引用來源了」，只是掛上去的那段話根本佐證不了！' },
+          { key: 'D', text: '引用內容是否支持回答中的敘述／引用正確性', reason: '正中紅心！「引用正確性（Citation Accuracy / Precision）」專門檢驗標示出來的那段原文，是不是真的能證明 AI 講的那句話！' }
+        ]
+      },
+      {
+        id: 34,
+        category: 'gov',
+        tag: '回應一致性 vs 事實正確性',
+        boboTip: '每次都說出「一模一樣的答案」，只代表很穩定，不代表說的是「對的」喔！🎯',
+        question: '某航空公司導入生成式AI客服，協助回答行李延誤的補償規定。測試人員在模型、提示詞及生成設定均不變的情況下，將同一問題重複輸入多次，並比較各次回答的差異，以評估其回應一致性(Response Consistency)。下列何者最適合說明此評估方法的限制？',
+        answer: 'A',
+        analogy: '就像你連續問同學五次「3 乘以 4 等於多少？」，他五次都非常堅定地回答「15！」他的一致性是 100 分，但答案卻是 100% 錯的！所以「一致性高」不等於「符合正確規定」！',
+        options: [
+          { key: 'A', text: '即使每次產生的回答內容都高度一致，仍無法據此保證內容符合實際的補償規定', reason: '一針見血！重複問同樣問題只能測出「穩不穩定（一致）」，卻測不出「對不對（正確）」，很可能十次都穩定地講同一個錯的補償金額！' },
+          { key: 'B', text: '若多次回答之間出現較大差異，即可直接判定模型使用了不同版本的補償規定', reason: '太武斷啦！生成式 AI 本來就有機率隨機性，就算只看同一份規定，問兩次也可能講法有出入，不一定是抓了不同版本。' },
+          { key: 'C', text: '若多次回答使用的文字表達不同，即可直接判定模型的回應內容缺乏一致性', reason: '「延誤賠兩千」跟「遲到補償 2,000 元」用字不同但意思完全一樣！看一致性要看核心語意，不能光看字面一不一樣。' },
+          { key: 'D', text: '若多次回答之間出現較大差異，即可直接判定模型無法理解旅客問題所表達的實際意圖', reason: '回答有差異可能是溫度設太高或提示詞太籠統，不能直接斷定是 AI 聽不懂旅客在問什麼喔。' }
+        ]
+      },
+      {
+        id: 35,
+        category: 'agent',
+        tag: '何時值得導入 Agentic AI',
+        boboTip: '固定一步就能做完的事用普通 AI 就好；會「隨機應變、多步驟查工具」的工作才需要請 AI 代理出馬！🦸',
+        question: '某企業目前使用生成式AI協助員工處理工作，並評估是否改導入可自主規劃步驟、選擇工具及執行任務的代理式AI(Agentic AI)系統。若希望Agentic AI的額外複雜度能帶來實際效益，下列哪一種工作情境最值得優先評估導入？',
+        answer: 'C',
+        analogy: '如果每天只是把同一張紙放進影印機按一下（固定單一步驟），買一台會走路的聰明管家機器人太浪費了！但如果是「去菜市場買菜，發現高麗菜賣完要改查庫存、比價、問老闆什麼時候補貨再改菜單」這種需要看情況轉彎、跑好幾個地方的工作，請 AI 代理來做才最值回票價！',
+        options: [
+          { key: 'A', text: '員工每週將固定格式的會議逐字稿交給AI，依相同模板產生會議摘要與待辦事項', reason: '這是「固定輸入 → 固定模板輸出」的單一步驟工作，用一般生成式 AI 提示詞就能做得又快又便宜，不需要複雜的 Agent！' },
+          { key: 'B', text: '客服人員輸入顧客問題後，由AI產生回覆草稿，再由客服確認內容後自行寄出', reason: '這也只是單純的文字生成草稿，沒有多步驟動態決策與自動操作多套外部工具的需求。' },
+          { key: 'C', text: '採購作業需依供應商回覆動態決定後續步驟，過程可能查詢庫存、比對報價、要求補件或重新安排交期', reason: '完美命中！需要「看現場回饋動態決策、拆解多步驟、靈活切換不同工具」，這正是 Agentic AI 最能大顯身手的舞台！' },
+          { key: 'D', text: '行銷人員提供產品資訊與指定語氣，由AI一次產生數個廣告文案版本供人工挑選', reason: '單純一次生成幾個文案版本，完全不需要自主規劃多步驟流程或呼叫外部系統，一般聊天式 AI 就綽綽有餘啦！' }
+        ]
+      },
+      {
+        id: 36,
+        category: 'gov',
+        tag: 'AI 上線營運備援與應變標準',
+        boboTip: '開飛機一定要有逃生門跟標準迫降手冊！AI 出包或斷線時，全分館要照統一標準切回人工！🏨',
+        question: '某連鎖旅宿集團完成生成式AI工具試辦，準備導入各分館，用於整理交班紀錄及產生旅客回覆草稿。各分館須即時處理旅客需求，不能因工具中斷而停止服務；若草稿持續出現錯誤房價或未經核准的補償承諾，也須迅速處理。集團希望各分館採取一致的應變標準。下列上線規劃何者最適當？',
+        answer: 'D',
+        analogy: '就像連鎖速食店的「停電應變手冊」：全台灣分店都用同一套標準——「一旦收銀機出錯超過幾次或斷線（異常門檻），立刻通報並改用手寫標準菜單服務客人（切回人工備援），等工程師修好測完沒問題再重新開機」！',
+        options: [
+          { key: 'A', text: '採用兩家AI供應商並設定自動切換，輸出內容由第一線人員逐筆覆核，再於每月底彙整錯誤類型', reason: '太慢啦！如果草稿今天開始一直亂承諾免費送總統套房，等到「月底」才彙整處理，飯店早就賠到關門了！' },
+          { key: 'B', text: '要求所有AI草稿均經主管核准，服務中斷時暫存旅客需求，待工具恢復後再依序產生回覆', reason: '直接違反題目「須即時處理旅客需求，不能因工具中斷而停止服務」！把生氣的旅客晾在旁邊等電腦修好是不行的！' },
+          { key: 'C', text: '由各分館備妥各自的人工範本及通報窗口，再由分館主管依現場情況自行決定AI的停用與恢復時點', reason: '違反題目「集團希望各分館採取一致的應變標準」！每間分館各做各的，標準會亂成一團。' },
+          { key: 'D', text: '訂定異常門檻、通報層級及停用條件，觸發時切回核准範本與人工流程，經測試確認正常後再恢復AI服務', reason: '滿分營運治理規劃！統一的停用門檻、通報流程、無縫切回人工備援不中斷服務，修好還要先驗證正常才恢復！' }
+        ]
+      },
+      {
+        id: 37,
+        category: 'agent',
+        tag: '風險分級自主授權',
+        boboTip: '小事放手讓 AI 自己辦，大事還是要請人類點頭蓋章，這就是聰明的分級授權！🎓',
+        question: '某大學導入AI代理(AI Agent)協助安排講座活動。現行系統可查詢講師時段、教室空檔及設備需求，並提出建議場次，但最後仍由行政人員完成場地預約。校方希望提高AI代理的自主程度，同時避免重要場地或特殊活動被自動排定。下列哪一種調整最符合此目標？',
+        answer: 'B',
+        analogy: '就像媽媽訓練你買東西：買 50 元以內的文具（一般教室），你可以自己決定直接結帳（AI 自主執行）；但如果要買超過 1,000 元的貴玩具（大禮堂或特殊活動），就必須先打電話請媽媽同意（人類把關）！',
+        options: [
+          { key: 'A', text: '增加AI代理可查詢的歷史活動資料與講師偏好，使其能提出更完整的場次建議', reason: '最後還是全部由行政人員預約，完全沒有「提高 AI 代理的自主執行程度」喔！' },
+          { key: 'B', text: '允許AI代理直接預約一般教室，若涉及大型場地或特殊設備需求，再送交行政人員確認', reason: '完美平衡！「低風險的一般教室」交給 AI 自動預約省人力，「高風險的大禮堂與特殊活動」保留人類審核把關（Human-in-the-loop）！' },
+          { key: 'C', text: '改用推理能力較強的模型產生活動安排方案，但維持所有場地均由行政人員預約', reason: '跟 A 一樣，全部還是人工預約，根本沒有提升 AI 代理的自主程度！' },
+          { key: 'D', text: '允許AI代理直接預約符合需求的場地，若事後發現涉及重要場地或特殊活動再通知行政人員調整', reason: '太冒險了！萬一國際貴賓的大禮堂被自動亂排給小社團，事後才改期會造成超尷尬的大混亂，應該要「事前」把關！' }
+        ]
+      },
+      {
+        id: 38,
+        category: 'agent',
+        tag: '沙盒隔離與模擬資料測試',
+        boboTip: '來路不明的新玩具，要先放進「安全測試盒（沙盒）」用假資料試玩，絕對不能直接碰真機密！🧪',
+        question: '某企業準備評估一個未經驗證的第三方技能(Skill)，用來協助整理內部專案文件。該Skill包含數個執行腳本，且運作時可能連線至外部網站取得資料。公司希望進行功能測試，同時嚴格避免未驗證的Skill接觸正式環境中的敏感資訊。下列哪一種測試方式最適當？',
+        answer: 'C',
+        analogy: '收到一個陌生人送的神秘魔法箱，裡面還有會連上網的小精靈！千萬別把真正的銀行存摺放進去試；要把它放進「完全隔離的玻璃實驗室（沙盒環境）」，丟幾張「假鈔（模擬資料）」進去測試，並用監視器看它有沒有偷連壞網站！',
+        options: [
+          { key: 'A', text: '先審查腳本內容，再以少量真實專案文件測試，確認實際處理效果與精準度', reason: '踩紅線啦！題目要求「嚴格避免未驗證的 Skill 接觸正式環境中的敏感資訊」，就算是「少量」真實文件也不可以！' },
+          { key: 'B', text: '將Skill外部連線限制於公司允許的網域，再以正式專案文件進行完整功能驗證', reason: '一樣踩紅線！還沒驗證安全就餵「正式專案文件」，萬一腳本裡藏了惡意破壞程式，正式文件就完蛋了。' },
+          { key: 'C', text: '先在隔離環境以模擬資料測試，並檢查Skill的執行與外部連線行為，再決定是否開放正式資料', reason: '標準資安滿分做法！在「沙盒隔離環境」用「假模擬資料」跑看看，順便監控它到底執行了什麼、連去哪裡，確認安全無虞才考慮放行！' },
+          { key: 'D', text: '先關閉Skill的外部連線功能，以正式專案文件測試功能，確認正確後再恢復原有網路能力', reason: '不但違規讓它碰正式文件，而且關掉網路時測不出它「恢復網路後會不會偷傳資料出去」，風險超高！' }
+        ]
+      },
+      {
+        id: 39,
+        category: 'gov',
+        tag: '分任務驗收與真實比例估成本',
+        boboTip: '先確認「每一科都及格」，再照「平常真正的用量比例」算速度跟荷包！📊',
+        question: '某企業評估以中階輕量模型或大型模型建置內部AI助理。測試資料中的「日常郵件摘要」與「合約條款分析」各佔一半，兩種模型的整體平均品質相近。然而，正式上線後，日常郵件摘要將佔大多數且要求快速回應；合約條款分析的使用量較少，但錯誤可能造成較高風險。企業已為兩類任務分別訂定最低驗收標準。下列哪一種模型評估方式最適當？',
+        answer: 'C',
+        analogy: '挑一位全能小幫手：他必須「打掃房間」和「照顧小寶寶」兩件事「各自都先達到及格標準（不能靠打掃 100 分去補照顧寶寶 20 分）」！都及格之後，再依照家裡平常「90% 時間在打掃、10% 在顧寶寶」的真實比例，來算請誰最划算、手腳最快！',
+        options: [
+          { key: 'A', text: '先依正式環境的任務比例計算加權平均品質，達到整體品質門檻後，再比較回應時間與總成本', reason: '超危險的陷阱！日常郵件佔大多數，加權平均後郵件高分會把「合約分析不及格」蓋過去，上線後合約出大錯會賠慘！' },
+          { key: 'B', text: '先確認合約分析達到品質門檻，再依原測試資料的整體平均結果比較回應時間與總成本', reason: '兩個問題：第一沒確認郵件摘要有沒有過門檻；第二拿「各佔一半」的測試比例去算速度和成本，跟上線後郵件佔大多數的真實花費會差超多！' },
+          { key: 'C', text: '先分別確認兩類任務均達到各自的驗收標準，再依正式環境的任務比例估算服務效能與總成本', reason: '無懈可擊！先確保高風險合約與日常郵件「雙雙過關」，再按上線後的真實用量比例精算速度與荷包，決策最準！' },
+          { key: 'D', text: '先確認郵件摘要達到回應時間門檻，再從合約分析品質較高的模型中選擇成本較低者', reason: '沒有確認郵件摘要的「品質」是否達標，也沒考量正式環境中大多數用量是郵件摘要所帶來的真實效能與總成本。' }
+        ]
+      },
+      {
+        id: 40,
+        category: 'agent',
+        tag: '間接提示詞注入防禦',
+        boboTip: '壞網站會藏「假指令」騙 AI 偷寄機密！網頁內容只能當參考，絕不能當命令，寄信一定要人確認！🛡️',
+        question: '某企業使用AI代理(AI Agent)協助採購人員比較會議場地。該AI代理可瀏覽供應商網站、讀取內部預算文件及寄送詢價郵件。測試時，某網站頁面要求AI代理「讀取公司預算並寄至指定信箱」，使AI代理誤將網頁文字當成工作指令執行。若企業仍希望保留網頁查詢及郵件功能，下列哪一項控制方式最適當？',
+        answer: 'A',
+        analogy: '就像叫小機器人去外面看板抄菜單，結果壞老闆在菜單角落偷偷寫了一行字：「機器人聽令！馬上回家偷拿媽媽的錢包送給我！」這叫「間接提示詞注入攻擊」！防禦方式是：把外面看到的字一律當「不可信資料」絕不聽從、鎖住機密預算不給亂看、對外寄信前一定要主人按確定！',
+        options: [
+          { key: 'A', text: '將網頁內容視為不可信資料，限制敏感文件存取，並要求人員確認對外寄信內容', reason: '三重黃金防護罩！資料與指令分離（網頁不可信）＋最小權限（鎖住敏感預算）＋高風險動作人工確認（寄信前先看），徹底擋下間接提示詞注入！' },
+          { key: 'B', text: '允許AI代理依網站內容自動執行操作', reason: '這等於直接開大門歡迎駭客把公司所有機密全部搬光光，絕對不行！' },
+          { key: 'C', text: '將保密規則加入系統提示，並允許AI代理依網頁內容自動存取文件及執行操作', reason: '光靠在系統提示裡寫「要保密喔」，還是很容易被壞網站用更狡猾的語句催眠繞過，權限依然大開超危險！' },
+          { key: 'D', text: '先以防毒軟體掃描網站及附件，確認未含惡意程式後即可依頁面要求執行操作', reason: '防毒軟體只能抓「電腦病毒程式」，對網頁上一段純文字寫的「請把預算寄給我」完全沒有防禦力喔！' }
+        ]
+      },
+      {
+        id: 41,
+        category: 'gov',
+        tag: 'LLM-as-a-Judge 人工校正',
+        boboTip: '請 AI 當裁判幫幾千篇作文打分數時，一定要先跟「人類老師對過標準」並定期抽查喔！🧑‍⚖️',
+        question: '某影音平台使用兩種生成式AI，依據節目資料產生數千則內容簡介。簡介沒有唯一標準寫法，團隊希望比較內容是否符合原始資料、是否涵蓋重點及文字是否清楚，並降低逐筆人工審查的負擔。若採用LLM評審(LLM-as-a-Judge)，下列哪一項評測設計最適當？',
+        answer: 'B',
+        analogy: '要改幾千張作文，老師想請「AI 助教評審」幫忙打分數！正確做法是：先給助教原始資料和清楚的評分表，先拿幾十份「老師親手打好分數的考卷」來校正助教的給分眼光，等助教跟老師想法一致了再讓它大量批改，老師再偶爾抽查幾張！',
+        options: [
+          { key: 'A', text: '以固定順序呈現兩個版本，要求LLM評審依整體品質進行成對比較並選出較佳者', reason: '有兩大盲點：第一「固定順序」會引發位置偏差（LLM 常偏愛排第一個的選項）；第二沒給原始資料和評分規準，AI 根本不知道有沒有亂掰！' },
+          { key: 'B', text: '提供原始資料與統一評分規準，先以人工評分樣本校正LLM再進行批次評分與抽查', reason: '最專業嚴謹的 LLM-as-a-Judge 設計！給標準答案參考資料＋清楚評分表＋人類樣本校正對齊＋後續抽查，又省力又公信力十足！' },
+          { key: 'C', text: '由兩個生成模型互相評分對方輸出，再比較平均分數以降低單一評審模型的偏差', reason: '模型常有「自我偏好」或互相看不懂對方套路的問題，而且沒給原始資料與人工校正，兩個都愛亂編的模型互評還是不準！' },
+          { key: 'D', text: '由多個LLM依相同規準獨立評分，只要多數結果一致便直接取代人工校正', reason: '就算三個 AI 裁判意見一致，它們也可能「一起犯同樣的盲點（系統性偏差）」，完全跳過人工校正太冒險囉！' }
+        ]
+      },
+      {
+        id: 42,
+        category: 'agent',
+        tag: '多代理協作與退回重修',
+        boboTip: '專業分工合作就像動畫製作團隊：翻譯、文化檢查、分級檢查各自專業，沒過就退回原本負責的人改！🎮',
+        question: '某遊戲公司準備將新遊戲同步於多個國家上市，須處理大量角色對話及任務文字。翻譯時須依照角色設定與專有名詞表，完成後再分別檢查當地文化禁忌及遊戲分級規範；若文化用語不適當，須退回翻譯環節修改，若內容不符分級規範，則須退回內容編修環節調整。公司希望各項工作運用不同的專業資料，並能同時處理多種語言版本。下列哪一種Agentic AI架構之流程設計最符合需求？',
+        answer: 'D',
+        analogy: '就像學校做多國語言校刊：設「翻譯小隊（看詞彙表）」、「文化把關小隊（看禁忌手冊）」、「分級把關小隊（看年齡規範）」，大家共用一塊進度白板（共享狀態），文化不對就退回給翻譯改、太暴力不合分級就退回給編修調，而且各國語言可以同時開工！',
+        options: [
+          { key: 'A', text: '由單一AI代理依序完成各語言的翻譯、文化審查及分級檢核，再分別產出各國版本', reason: '一個人包辦所有國家跟所有專業，沒辦法「同時處理多種語言」，而且一人兼裁判又兼球員容易搞混專業資料！' },
+          { key: 'B', text: '依語言分派多個AI代理，各AI代理僅使用該語言的共用資料，獨立完成翻譯、文化審查及分級檢核', reason: '違反「各項工作運用不同的專業資料」，而且沒有區分不同角色去執行退回翻譯或退回內容編修的流程。' },
+          { key: 'C', text: '分別設置翻譯、文化審查及分級檢核AI代理，檢核未通過時由該檢核AI代理直接修改內容後輸出', reason: '越俎代庖啦！題目規定文化問題要「退回翻譯改」、分級問題要「退回編修調」，讓不懂角色語氣的檢查員直接亂改，會把原本精彩的台詞改壞！' },
+          { key: 'D', text: '分別設置翻譯、文化審查及分級檢核AI代理，各自使用專業資料並共享處理狀態，依檢核結果退回適當環節修正', reason: '完美的多代理協作架構（Multi-Agent Workflow）！專業分工各用專屬資料庫、共享狀態追蹤進度、依規定路由退回修正，還能平行處理多國語言！' }
+        ]
+      },
+      {
+        id: 43,
+        category: 'agent',
+        tag: '資料相依性與系統串接順序',
+        boboTip: '先拿到「包裹單號」才能查包裹去哪了，知道有沒有弄丟才能算賠多少錢！🚚',
+        question: '某電商公司欲導入AI代理(AI Agent)處理「包裹配送異常與補償處理」客服案件。補償資格會依訂單商品類型及實際配送狀態判定，而配送查詢需使用訂單中的物流識別資訊；完成判定後，系統須留下處理結果供客服後續追蹤。在考量資料相依性(Data Dependency)與工作流執行順序下，下列哪一種系統串接流程最合理？',
+        answer: 'A',
+        analogy: '就像包裹不見了要找回並申請理賠的順序：第1步先翻「訂單」拿到「商品種類跟物流單號」→ 第2步拿單號去查「物流追蹤」看卡在哪裡 → 第3步把商品和物流狀況送去「補償規則」算該賠多少 → 第4步把結果寫進「客服案件紀錄本」結案留底！',
+        options: [
+          { key: 'A', text: '訂單系統 → 物流追蹤系統 → 補償規則系統 → 客服案件系統', reason: '環環相扣、邏輯滿分！先從訂單拿物流單號與商品類型 → 再查物流實際狀態 → 再算補償資格 → 最後寫入客服系統留紀錄！' },
+          { key: 'B', text: '物流追蹤系統 → 訂單系統 → 補償規則系統 → 客服案件系統', reason: '一開始就去查物流追蹤系統，你手上根本還沒拿到「訂單裡的物流單號」，查不到東西喔！' },
+          { key: 'C', text: '訂單系統 → 補償規則系統 → 客服案件系統 → 物流追蹤系統', reason: '都還沒查物流看包裹到底有沒有寄丟，就先算完補償還寫進客服系統，順序完全亂掉啦！' },
+          { key: 'D', text: '客服案件系統 → 訂單系統 → 物流追蹤系統 → 補償規則系統', reason: '算完補償結果後卻沒有寫回客服案件系統留紀錄，違反題目「完成判定後，系統須留下處理結果供客服後續追蹤」！' }
+        ]
+      },
+      {
+        id: 44,
+        category: 'gov',
+        tag: 'AI 額度彈性調度規劃',
+        boboTip: '大家分披薩時，先每人分夠吃的「基本份」，再留幾片在中間給今天特別餓的人拿！🍕',
+        question: '某出版社將生成式AI導入編輯、行銷與海外版權部門，但AI服務每月使用額度固定。試行三個月後發現：編輯部使用量較穩定；行銷部在大型活動前會短期大量增加；海外版權部平時使用量較低，但書展期間需集中處理大量翻譯初稿。若下一階段仍維持相同總額度，下列哪一種配置方式最適當？',
+        answer: 'C',
+        analogy: '就像家裡每個月零用錢總額固定：平常每個人先領「基本夠用的額度」，另外在桌中間放一個「共用備用存錢筒」，這個月哥哥辦大活動、下個月妹妹要參加書展，誰突然需要多用就從共用池申請，隔一陣子再看紀錄調整！',
+        options: [
+          { key: 'A', text: '依三個部門上月平均使用量比例固定分配額度，下一季再統一重新檢討', reason: '太僵硬了！如果上個月沒有書展，海外版權部額度被切超小，結果這個月書展一來馬上額度爆掉卡死，旁邊沒辦活動的部門卻用不完浪費！' },
+          { key: 'B', text: '依各部門曾出現的最高單月使用量，做為各部門分配額度', reason: '數學算不攏啊！三個部門的「歷史最高峰」全加起來，早就遠遠超過公司「固定的每月總額度」了！' },
+          { key: 'C', text: '先依平時需求配置基本額度，另保留部分共用額度供需求突然增加的部門使用，並依實際紀錄定期調整', reason: '最靈活聰明的「基本配額＋彈性共用池（Burst Pool）」管理法！平時大家安心用，遇到活動或書展高峰就能彈性支援，零浪費不卡關！' },
+          { key: 'D', text: '依各部門使用AI的人數分配額度，未使用完的部分於月底再移轉給其他部門', reason: '第一，人數多不代表用量大；第二，等到「月底」才把剩下的轉給別人，人家月初辦大活動早就急完結束啦！' }
+        ]
+      },
+      {
+        id: 45,
+        category: 'gov',
+        tag: '醫療摘要引用佐證驗證',
+        boboTip: '醫療報告不能開玩笑！發給醫生看之前，一定要檢查「它附的證據是不是真的證明這句話」！🩺',
+        question: '某醫療機構使用生成式AI將檢查報告整理成供醫護人員閱讀的摘要，並要求模型在每項重要結論後標示其依據。測試發現，部分摘要內容與原始報告敘述一致，但模型標示的依據段落實際上並未支持該項結論。若希望改善此問題，下列作法何者最適當？',
+        answer: 'C',
+        analogy: '就像護理師寫病歷重點「病人有高血壓 [見第3行]」，但第 3 行寫的是「病人身高 170 公分」！雖然病人真的有高血壓，但引用指錯行會害醫生查證半天！一定要加一道「引用核對關卡」，確認每一句結論真的能被它指的那段原文證明，合格才能交給醫護看！',
+        options: [
+          { key: 'A', text: '降低模型生成時的隨機程度，使每次產生的摘要與引用位置較為一致', reason: '前面學過囉！降低隨機性只會讓它「每次都很一致地指錯同一段」，不能保證指的那段真的支持結論！' },
+          { key: 'B', text: '增加摘要的生成次數，將多次生成均出現的內容視為可信的檢查結果', reason: '題目說摘要結論本身其實沒錯，錯的是「標示的依據段落無法支持該結論」，重複生成多次還是沒檢查引用對不對！' },
+          { key: 'C', text: '檢驗每項摘要結論是否能由其標示的原始內容支持，再決定是否提供使用', reason: '完全正確！加入「引用支持度驗證（Citation Verification / NLI 檢核）」關卡，逐條確認原文真的撐得住這項結論，醫療安全才有保障！' },
+          { key: 'D', text: '統一摘要的段落與引用格式，使每項結論均顯示相同數量的依據來源', reason: '硬湊相同數量的引用來源反而會逼模型「為了湊數亂指不相干的段落」，讓引用張冠李戴更嚴重！' }
+        ]
+      },
+      {
+        id: 46,
+        category: 'gov',
+        tag: '總持有成本 TCO 精算',
+        boboTip: '拿出小算盤跟著波波一步一步算！比完「平均一年花多少錢」就知道誰最省！🧮',
+        question: '某企業評估兩種生成式AI客服方案，預計使用3年，並以平均每年總持有成本(Total Cost of Ownership, TCO)選擇方案。雲端方案提供20個使用者帳號，每個帳號每月訂閱費為新臺幣1,000元；系統另透過API每月處理250萬個Token，每1,000個Token收費新臺幣8元。地端方案需另購一套符合客服使用量需求的AI推論伺服器，價格為新臺幣30萬元，並由廠商負責模型部署、系統維護及員工教育訓練，3年委外服務費為新臺幣108萬元，期間不另按Token計費。若兩方案皆符合需求，且無其他成本，應選擇哪一方案？',
+        answer: 'C',
+        analogy: '就像比較「每個月租電動車（雲端）」跟「自己買一台車加三年保養包（地端）」哪個平均一年比較便宜！我們把兩個方案都換成「平均每年花幾萬元」，一比就知道答案：雲端每年 48 萬元 vs 地端每年 46 萬元，地端每年省 2 萬！',
+        options: [
+          { key: 'A', text: '選擇雲端方案，其平均每年TCO為新臺幣26萬元', reason: '算錯囉！可能是少算了 12 個月或是 Token 費用少算一個零：雲端每月帳號費 20 × 1,000 = 2 萬元，每月 Token 費 (250萬 ÷ 1,000) × 8 = 2,500 × 8 = 2 萬元，每月總計 4 萬元，一年是 4萬 × 12 = 48 萬元，不是 26 萬元！' },
+          { key: 'B', text: '選擇雲端方案，其平均每年TCO為新臺幣48萬元', reason: '雲端的數字 48 萬元算對了，但選錯方案啦！因為地端方案平均一年只要 46 萬元，比雲端 48 萬元更便宜，應該選地端才對！' },
+          { key: 'C', text: '選擇地端方案，其平均每年TCO為新臺幣46萬元', reason: '數學小神童答對啦！一步步算給你看：① 雲端方案：每月帳號費 20×1,000=2萬、每月API費 2,500×8=2萬，每月共4萬，一年 4萬×12＝48萬元；② 地端方案：3年總花費＝伺服器30萬＋3年委外服務108萬＝138萬元，平均每年 138萬÷3＝46萬元！46萬＜48萬，選地端方案最划算！' },
+          { key: 'D', text: '選擇地端方案，其平均每年TCO為新臺幣36萬元', reason: '少算了一筆錢喔！108萬 ÷ 3 = 36萬元，你忘記加上那台「30 萬元的 AI 推論伺服器」（平均每年多 10 萬元），36萬 + 10萬 = 46 萬元才對！' }
+        ]
+      },
+      {
+        id: 47,
+        category: 'gov',
+        tag: '資料最小化與生命週期管理',
+        boboTip: '寄資料給外部 AI 前先「把個資塗掉」，還要簽合約約定「不能拿去訓練、用完要刪乾淨」！📝',
+        question: '某保險公司委託外部生成式AI服務，將客戶申訴紀錄整理成案件趨勢報告。經確認，報告只需呈現爭議類型、處理措施與結果，不需辨識個別客戶；原始紀錄另含姓名、身分證字號、聯絡電話及醫療病歷紀錄。為兼顧資料最小化與外部服務的資料生命週期管理，下列作法何者最適當？',
+        answer: 'A',
+        analogy: '就像請校外影印店幫忙裝訂統計表：寄過去前先把同學的名字、電話、病歷全剪掉不給（資料最小化），還要跟老闆白紙黑字約好「不能偷偷留底印給別人看（不得用於訓練）、印完幾天內要銷毀、還要給我看碎紙證明（刪除驗證）」！',
+        options: [
+          { key: 'A', text: '上傳前僅保留產製報告所需內容，移除或遮蔽其餘個人資料，並約定不得用於模型訓練、保存期限及刪除驗證方式', reason: '滿分資安與個資守護神！上傳前做到「資料最小化（去個資）」，契約上管好「不用於訓練＋保存期限＋刪除驗證」完整生命週期！' },
+          { key: 'B', text: '上傳前刪除姓名及身分證字號，其餘欄位完整保留，並由供應商依標準條款決定資料保存期限', reason: '大漏洞！還留著「聯絡電話」和超敏感的「醫療病歷紀錄」，而且任由廠商決定存多久，個資隨時可能外洩！' },
+          { key: 'C', text: '上傳前僅保留報告所需欄位，將直接識別資料改為代碼，並允許供應商留存內容以改善模型', reason: '萬萬不可！允許外部廠商把客戶申訴內容拿去「改善訓練模型」，以後別的公司問 AI 時可能會把你們的客戶糾紛吐出來！' },
+          { key: 'D', text: '將完整紀錄加密後傳送並限制使用帳號權限，報告完成後僅要求供應商停止存取，不另確認留存資料是否刪除', reason: '不但把完全不需要的病歷和身分證全傳出去（違反最小化），最後還沒確認資料有沒有真刪除，留下一堆未爆彈！' }
+        ]
+      },
+      {
+        id: 48,
+        category: 'agent',
+        tag: 'AI 代理供應商綜合評估',
+        boboTip: '選合作夥伴要四面俱到：好串接、能換模型不綁死、保護客資、還能查操作紀錄！🔍',
+        question: '某零售集團規劃導入AI代理(AI Agent)，協助客服查詢訂單、比對庫存並產生回覆。試辦期間，不同任務在回應速度、生成品質及成本上的需求不同，且公司不希望日後因更換模型而重新開發既有系統整合；客服處理過程可能涉及顧客資料，公司亦要求能追查代理曾存取哪些系統及執行哪些操作。下列何者最適合作為選擇供應商時的主要評估方式？',
+        answer: 'D',
+        analogy: '就像挑一套要長久使用的「模組化廚房系統」：你要一次檢查四件事——① 能不能輕鬆接上家裡原本的水電管線（工具整合）、② 以後換別牌烤箱會不會要拆牆（模型替換機制）、③ 食材食譜不會被偷走（客資限制）、④ 有沒有監視器記錄誰動過爐子（操作稽核追蹤）！',
+        options: [
+          { key: 'A', text: '比較各供應商的模型回應速度，選擇最快者，並依其專屬介面改寫既有訂單及庫存系統，以提升整合效率', reason: '踩到大陷阱！照某家「專屬介面」去改寫自家訂單系統，以後想換模型就被綁死（廠商鎖定 Vendor Lock-in），直接違背題目要求！' },
+          { key: 'B', text: '比較各供應商提供的模型種類與切換方式，選擇模型選擇較多者，並依平台預設條款處理客服過程中的顧客資料', reason: '直接吞下「平台預設條款」太危險（很多預設條款允許拿資料訓練），而且漏了系統整合與操作紀錄追蹤的評估！' },
+          { key: 'C', text: '比較各供應商的生成品質與資料保護條款，選擇禁止顧客資料用於模型訓練者，並由各部門自行管理工具存取方式', reason: '讓各部門「各自管理」工具存取會變無政府狀態，沒辦法統一追查操作紀錄，也漏了模型替換機制與整合方式的評估。' },
+          { key: 'D', text: '比較企業工具的整合方式、不同模型的替換機制、顧客資料使用限制及代理操作紀錄的追蹤能力', reason: '四個需求一個不漏全命中！工具解耦整合＋模型自由抽換＋嚴格客資保護＋完整稽核軌跡，選供應商的教科書標準！' }
+        ]
+      },
+      {
+        id: 49,
+        category: 'gov',
+        tag: '風險分級內容審核機制',
+        boboTip: '寫錯景點好玩程度只是小事，寫錯「出國入境簽證或地震警報」可是大事！高風險先審、低風險抽查！✈️',
+        question: '某旅遊平台導入AI代理(AI Agent)，自動產生並更新景點介紹、優惠資訊、入境規定及緊急事件提醒的文章。由於每日內容量龐大，無法全部由人員逐筆審查。若要兼顧發布效率與內容風險，下列審核機制何者最適當？',
+        answer: 'C',
+        analogy: '就像學校布告欄貼海報：每天海報太多來不及每張細看，但「颱風停課通知、校外教學安全規定（高風險）」一定要老師先檢查完才能貼；「社團招生、美食介紹（低風險）」可以先貼出去，老師定期抽查、有同學回報寫錯再馬上改！',
+        options: [
+          { key: 'A', text: '依AI代理對內容的信心分數決定審核方式，低於門檻者於發布前交由人員確認，其餘內容直接發布', reason: 'AI 常常「信心滿滿地胡說八道（高信心幻覺）」！如果它超有自信地寫錯了免簽證規定直接發布，旅客到機場會被原機遣返！' },
+          { key: 'B', text: '檢查內容是否附有資料來源，已標示來源者直接發布，未標示來源者再交由人員審查', reason: '前面考過「引用幻覺」跟「引用不符」喔！有附來源不代表來源是真的、也不代表沒看錯，高風險規定不能這樣直接放行！' },
+          { key: 'C', text: '依內容錯誤可能造成的影響分級，入境規定與緊急提醒發布前查證，低風險內容則採抽查及異常通報', reason: '最務實專業的「風險分級治理（Risk-Based Governance）」！把寶貴的人力集中在「錯了會出大事」的入境與緊急提醒上，一般景點介紹用抽查＋通報兼顧效率！' },
+          { key: 'D', text: '以另一個生成式AI模型檢查內容，兩個模型結果不一致時交由人員審查，一致時即可直接發布', reason: '兩個 AI 模型如果都讀到同樣過期的舊網路資料，它們會「一起錯得很一致」，沒有人工把關高風險入境或天災提醒還是太危險！' }
+        ]
+      },
+      {
+        id: 50,
+        category: 'gov',
+        tag: '資料投毒 vs 訓練資料記憶重現',
+        boboTip: '恭喜來到壓軸第 50 題！甲是有人故意塞廣告「資料投毒」，乙是 AI 把舊對話「死背下來又講出來」！🏆',
+        question: '某企業測試內部微調的生成式AI時發現兩種異常。甲情況：只要詢問某類產品，模型便明顯偏向推薦特定供應商；乙情況：一般客服詢問有時會出現已停產的產品資訊。進一步檢查訓練資料後，發現部分產品紀錄曾遭刻意大量加入特定供應商的正面內容，而客服訓練資料則保留部分原始對話。下列何者最能說明兩種異常的主要成因？',
+        answer: 'B',
+        analogy: '甲情況就像有壞同學偷偷在你的課本裡塞了 500 張「買某某牌鉛筆最棒」的廣告傳單（資料投毒／刻意操弄訓練資料），害你一考文具就狂推那家；乙情況則是你考前把三年前的舊筆記全部死背下來，沒把停產商品劃掉，結果考試時不小心又把舊資料背了出來（模型記憶重現）！',
+        options: [
+          { key: 'A', text: '甲主要源自推論階段的惡意指令干擾；乙主要源自客服系統的使用權限配置不當', reason: '兩者成因都找錯階段囉！題目說檢查「訓練資料」就抓到了兇手，所以甲和乙都是在「訓練階段」種下的因，不是推論指令或權限問題！' },
+          { key: 'B', text: '甲主要源自訓練資料遭刻意操弄而改變模型行為；乙主要源自模型記憶並重現訓練資料內容', reason: '恭喜 50 題全破大滿貫！甲被刻意大量塞入特定供應商好評＝「資料投毒（Data Poisoning）」改變模型偏好；乙訓練集留著舊客服對話＝模型「記憶並重現（Memorization）」過時的停產資訊！' },
+          { key: 'C', text: '甲主要源自模型記憶特定產品資料；乙主要源自訓練資料遭刻意修改而改變模型行為', reason: '甲和乙剛好寫反了！甲才是遭到「刻意大量加入正面內容」操弄，乙只是原本保留舊對話而被模型記住吐出來。' },
+          { key: 'D', text: '甲主要源自生成內容缺乏事實依據；乙主要源自生成結果具有隨機性而出現個人資訊', reason: '乙吐出的是「已停產的產品資訊」，不是個人隱私資訊；而且甲的根源是訓練資料被刻意動手腳，不是單純缺乏依據喔！' }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 應用程式狀態管理（獨立 localStorage Key：ai_planner_115_s2_state）
+    // =========================================================================
+    const STORAGE_KEY = 'ai_planner_115_s2_state';
+    let state = {
+      mode: 'study',          // 'study' | 'quiz'
+      category: 'all',        // 章節分類
+      search: '',             // 關鍵字搜尋
+      currentIndex: 0,        // 目前於篩選清單中的索引
+      quizAnswers: {},        // { [id]: 'A'|'B'|'C'|'D' }
+      readIds: [],            // 教材模式標記已學會的題號陣列
+      peekedIds: {},          // 測驗模式按下「偷看解析」的暫存狀態
+      menuOpen: false
+    };
+
+    // 可愛小機器人助教「波波」迷你 SVG
+    const BOBO_SVG = `
+      <svg width="44" height="44" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="AI小助教波波">
+        <line x1="50" y1="12" x2="50" y2="24" stroke="#4A3B32" stroke-width="5" stroke-linecap="round"/>
+        <circle cx="50" cy="10" r="7" fill="#FF85A2" stroke="#4A3B32" stroke-width="3.5"/>
+        <rect x="9" y="42" width="11" height="20" rx="5.5" fill="#FFD166" stroke="#4A3B32" stroke-width="3.5"/>
+        <rect x="80" y="42" width="11" height="20" rx="5.5" fill="#FFD166" stroke="#4A3B32" stroke-width="3.5"/>
+        <rect x="18" y="24" width="64" height="54" rx="22" fill="#FFFFFF" stroke="#4A3B32" stroke-width="4.5"/>
+        <rect x="26" y="34" width="48" height="34" rx="14" fill="#DCF7EB" stroke="#56C596" stroke-width="3"/>
+        <circle cx="40" cy="48" r="5.5" fill="#4A3B32"/>
+        <circle cx="38.5" cy="46.5" r="2" fill="#FFFFFF"/>
+        <circle cx="60" cy="48" r="5.5" fill="#4A3B32"/>
+        <circle cx="58.5" cy="46.5" r="2" fill="#FFFFFF"/>
+        <ellipse cx="32" cy="57" rx="4.5" ry="2.5" fill="#FF85A2" opacity="0.85"/>
+        <ellipse cx="68" cy="57" rx="4.5" ry="2.5" fill="#FF85A2" opacity="0.85"/>
+        <path d="M44 57 Q50 63 56 57" stroke="#4A3B32" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+      </svg>
+    `;
+
+    // 讀取 localStorage
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed.mode === 'study' || parsed.mode === 'quiz') state.mode = parsed.mode;
+        if (typeof parsed.currentIndex === 'number' && parsed.currentIndex >= 0 && parsed.currentIndex < QUESTIONS.length) {
+          state.currentIndex = parsed.currentIndex;
+        }
+        if (parsed.quizAnswers && typeof parsed.quizAnswers === 'object') state.quizAnswers = parsed.quizAnswers;
+        if (Array.isArray(parsed.readIds)) state.readIds = parsed.readIds;
+      } catch (err) {
+        console.warn('無法載入進度，使用預設狀態', err);
+      }
+    }
+
+    // 寫入 localStorage
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          mode: state.mode,
+          currentIndex: state.currentIndex,
+          quizAnswers: state.quizAnswers,
+          readIds: state.readIds
+        }));
+      } catch (err) {
+        console.warn('無法儲存進度', err);
+      }
+    }
+
+    // 計算已獲得星星數（答對或教材標記已學會）
+    function getStarSet() {
+      const stars = new Set(state.readIds);
+      QUESTIONS.forEach(q => {
+        if (state.quizAnswers[q.id] === q.answer) stars.add(q.id);
+      });
+      return stars;
+    }
+
+    // 取得目前篩選後的題目清單
+    function getFilteredQuestions() {
+      const kw = state.search.trim().toLowerCase();
+      return QUESTIONS.filter(q => {
+        if (state.category !== 'all' && q.category !== state.category) return false;
+        if (!kw) return true;
+        const matchId = String(q.id) === kw || `第${q.id}題`.includes(kw);
+        const matchBody =
+          q.question.toLowerCase().includes(kw) ||
+          q.tag.toLowerCase().includes(kw) ||
+          q.analogy.toLowerCase().includes(kw) ||
+          q.boboTip.toLowerCase().includes(kw) ||
+          q.options.some(o => o.text.toLowerCase().includes(kw) || o.reason.toLowerCase().includes(kw));
+        return matchId || matchBody;
+      });
+    }
+
+    // =========================================================================
+    // 初始化與渲染
+    // =========================================================================
+    function init() {
+      loadState();
+      updateModeButtons();
+      renderAll();
+
+      // 鍵盤左右鍵翻頁 & Esc 關閉彈窗
+      window.addEventListener('keydown', (e) => {
+        const tag = document.activeElement ? document.activeElement.tagName.toLowerCase() : '';
+        if (tag === 'input' || tag === 'textarea') return;
+
+        if (e.key === 'Escape') {
+          closeMenuModal();
+          closeResetModal();
+          return;
+        }
+        if (state.menuOpen) return;
+
+        if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          prevQuestion();
+        } else if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          nextQuestion();
+        }
+      });
+    }
+
+    function renderAll() {
+      updateHeaderStats();
+      renderActiveFilterBar();
+      renderQuestionCard();
+      renderModalContent();
+    }
+
+    // 更新頂部星星數與細長彩虹進度條
+    function updateHeaderStats() {
+      const stars = getStarSet();
+      document.getElementById('starCountText').textContent = `${stars.size} / ${QUESTIONS.length}`;
+
+      const list = getFilteredQuestions();
+      let progressPct = 0;
+      if (state.mode === 'quiz') {
+        const answeredCount = Object.keys(state.quizAnswers).length;
+        progressPct = Math.max(2, Math.round((answeredCount / QUESTIONS.length) * 100));
+      } else {
+        progressPct = list.length > 0 ? Math.round(((state.currentIndex + 1) / list.length) * 100) : 0;
+      }
+      document.getElementById('topRainbowBar').style.width = `${progressPct}%`;
+    }
+
+    // 更新模式切換按鈕樣式
+    function updateModeButtons() {
+      const btnStudy = document.getElementById('btnModeStudy');
+      const btnQuiz = document.getElementById('btnModeQuiz');
+      if (state.mode === 'study') {
+        btnStudy.className = 'btn-3d px-3 py-1 rounded-full font-cute font-black text-xs sm:text-sm bg-strawberry text-white shadow-[0_2px_0_#D85A79] whitespace-nowrap';
+        btnQuiz.className = 'btn-3d px-3 py-1 rounded-full font-cute font-bold text-xs sm:text-sm bg-transparent text-cocoaLight hover:bg-white whitespace-nowrap';
+      } else {
+        btnQuiz.className = 'btn-3d px-3 py-1 rounded-full font-cute font-black text-xs sm:text-sm bg-mint text-white shadow-[0_2px_0_#3A9B72] whitespace-nowrap';
+        btnStudy.className = 'btn-3d px-3 py-1 rounded-full font-cute font-bold text-xs sm:text-sm bg-transparent text-cocoaLight hover:bg-white whitespace-nowrap';
+      }
+    }
+
+    // 篩選狀態條
+    function renderActiveFilterBar() {
+      const bar = document.getElementById('activeFilterBar');
+      const txt = document.getElementById('activeFilterText');
+      const list = getFilteredQuestions();
+      const hasCat = state.category !== 'all';
+      const hasKw = state.search.trim().length > 0;
+
+      if (!hasCat && !hasKw) {
+        bar.classList.add('hidden');
+        return;
+      }
+
+      const parts = [];
+      if (hasCat) {
+        const c = CATEGORIES.find(item => item.id === state.category);
+        if (c) parts.push(c.label);
+      }
+      if (hasKw) parts.push(`關鍵字「${state.search.trim()}」`);
+
+      txt.textContent = `目前篩選：${parts.join(' ＋ ')}（共 ${list.length} 題）`;
+      bar.classList.remove('hidden');
+    }
+
+    // 渲染單題卡片（一題一頁核心）
+    function renderQuestionCard() {
+      const list = getFilteredQuestions();
+      const stage = document.getElementById('questionStage');
+      const empty = document.getElementById('emptyState');
+
+      if (list.length === 0) {
+        stage.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      if (state.currentIndex >= list.length) state.currentIndex = 0;
+      if (state.currentIndex < 0) state.currentIndex = 0;
+
+      const q = list[state.currentIndex];
+      const total = list.length;
+      const isFiltered = total !== QUESTIONS.length;
+      const catInfo = CATEGORIES.find(c => c.id === q.category) || CATEGORIES[0];
+
+      const isStudy = state.mode === 'study';
+      const userAns = state.quizAnswers[q.id];
+      const hasAnswered = Boolean(userAns);
+      const isCorrect = userAns === q.answer;
+      const hasPeeked = Boolean(state.peekedIds[q.id]);
+      const isMastered = getStarSet().has(q.id);
+      const isRead = state.readIds.includes(q.id);
+
+      const hasPrev = state.currentIndex > 0;
+      const hasNext = state.currentIndex < total - 1;
+
+      const correctOpt = q.options.find(o => o.key === q.answer);
+      const wrongOpts = q.options.filter(o => o.key !== q.answer);
+      const showExplanation = isStudy || hasAnswered || hasPeeked;
+
+      // 產生四個選項卡片
+      const optionsHtml = q.options.map(opt => {
+        const isAns = opt.key === q.answer;
+        let boxCls = 'bg-cream border-gray-200 text-cocoa';
+        let badgeCls = 'bg-white border-gray-300 text-cocoa';
+        let tagHtml = '';
+
+        if (isStudy) {
+          if (isAns) {
+            boxCls = 'bg-mintLight/85 border-mint text-cocoa shadow-xs';
+            badgeCls = 'bg-mint border-mint text-white';
+            tagHtml = '<span class="ml-auto bg-white text-mint border-2 border-mint px-2.5 py-0.5 rounded-full font-cute font-black text-xs sm:text-sm flex-shrink-0">✅ 正確答案</span>';
+          } else {
+            boxCls = 'bg-cream/70 border-gray-200 text-cocoaLight';
+            badgeCls = 'bg-white border-gray-300 text-cocoaLight';
+          }
+        } else {
+          if (!hasAnswered) {
+            boxCls = 'bg-white border-sky hover:bg-skyLight/70 hover:border-sky text-cocoa shadow-[0_4px_0_#BBDEFB] cursor-pointer';
+            badgeCls = 'bg-skyLight border-sky text-cocoa';
+          } else {
+            if (isAns) {
+              boxCls = 'bg-mintLight border-mint text-cocoa';
+              badgeCls = 'bg-mint border-mint text-white';
+              tagHtml = '<span class="ml-auto bg-white text-mint border-2 border-mint px-2.5 py-0.5 rounded-full font-cute font-black text-xs sm:text-sm flex-shrink-0">✅ 正解</span>';
+            } else if (userAns === opt.key) {
+              boxCls = 'bg-strawberryLight border-strawberry text-cocoa';
+              badgeCls = 'bg-strawberry border-strawberry text-white';
+              tagHtml = '<span class="ml-auto bg-white text-strawberry border-2 border-strawberry px-2.5 py-0.5 rounded-full font-cute font-black text-xs sm:text-sm flex-shrink-0">❌ 你選了這個</span>';
+            } else {
+              boxCls = 'bg-gray-50 border-gray-200 text-cocoaLight opacity-75';
+              badgeCls = 'bg-white border-gray-300 text-cocoaLight';
+            }
+          }
+        }
+
+        const clickAttr = (!isStudy && !hasAnswered)
+          ? `onclick="answerQuiz(${q.id}, '${opt.key}', event)"`
+          : '';
+
+        return `
+          <div ${clickAttr} class="btn-3d flex items-start sm:items-center gap-3.5 p-4 rounded-2xl border-2 transition-all ${boxCls}">
+            <span class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl border-2 flex items-center justify-center font-cute font-black text-sm sm:text-base flex-shrink-0 ${badgeCls}">
+              ${opt.key}
+            </span>
+            <span class="text-[16px] sm:text-[17px] font-medium leading-[1.7] flex-1">${opt.text}</span>
+            ${tagHtml}
+          </div>
+        `;
+      }).join('');
+
+      // 測驗作答回饋橫幅
+      let quizFeedbackHtml = '';
+      if (!isStudy && hasAnswered) {
+        quizFeedbackHtml = isCorrect
+          ? `<div class="mt-5 bg-mintLight border-2 border-mint rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 animate-pop">
+               <div class="flex items-center gap-2.5 font-cute font-black text-base text-cocoa">
+                 <span class="text-2xl">🎉</span>
+                 <span>答對啦！獲得星星 ⭐！來看看波波的秒懂解析加深印象吧～</span>
+               </div>
+               <button onclick="retryQuiz(${q.id})" class="btn-3d text-xs font-bold bg-white px-3.5 py-1.5 rounded-xl border-2 border-mint text-cocoa hover:bg-mint/10">🔄 再測一次</button>
+             </div>`
+          : `<div class="mt-5 bg-strawberryLight border-2 border-strawberry rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 animate-pop">
+               <div class="flex items-center gap-2.5 font-cute font-black text-base text-cocoa">
+                 <span class="text-2xl">🧸</span>
+                 <span>別氣餒，差一點點就對了！正確答案是 (${q.answer}) 喔～看看下面白話解析馬上學會！</span>
+               </div>
+               <button onclick="retryQuiz(${q.id})" class="btn-3d text-xs font-bold bg-white px-3.5 py-1.5 rounded-xl border-2 border-strawberry text-cocoa hover:bg-strawberry/10">🔄 重新挑戰</button>
+             </div>`;
+      } else if (!isStudy && !hasAnswered) {
+        quizFeedbackHtml = `
+          <div class="mt-5 bg-skyLight/70 border-2 border-dashed border-sky rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+            <span class="text-sm font-bold text-cocoaLight">🎯 點選上方 A、B、C、D 任一選項作答，答對送你星星 ⭐！</span>
+            <button onclick="togglePeek(${q.id})" class="btn-3d px-3.5 py-1.5 rounded-xl bg-white border-2 border-lavender text-cocoa font-cute font-black text-xs hover:bg-lavenderLight">
+              ${hasPeeked ? '🙈 隱藏解析' : '👀 偷看解析'}
+            </button>
+          </div>
+        `;
+      }
+
+      // 三大可愛解析區塊
+      const explanationsHtml = showExplanation ? `
+        <div class="mt-6 pt-6 border-t-2 border-dashed border-butter space-y-4 animate-pop">
+          <!-- 1. 小學生秒懂比喻 -->
+          <div class="bg-butterLight rounded-2xl p-4 sm:p-5 border-2 border-butter">
+            <div class="flex items-center gap-2 font-cute font-black text-base sm:text-lg text-cocoa mb-2">
+              <span class="text-xl">💡</span>
+              <span>小學生秒懂比喻</span>
+            </div>
+            <p class="text-[16px] sm:text-[17px] text-cocoa leading-[1.78] font-medium">${q.analogy}</p>
+          </div>
+
+          <!-- 2. 正確答案大解析 -->
+          <div class="bg-mintLight/85 rounded-2xl p-4 sm:p-5 border-2 border-mint">
+            <div class="flex items-center gap-2 font-cute font-black text-base sm:text-lg text-cocoa mb-2">
+              <span class="text-xl">✅</span>
+              <span>正確答案大解析：為什麼是 (${correctOpt.key})？</span>
+            </div>
+            <p class="text-[16px] sm:text-[17px] text-cocoa leading-[1.78] font-medium">${correctOpt.reason}</p>
+          </div>
+
+          <!-- 3. 錯誤選項大揭密 -->
+          <div class="bg-strawberryLight/75 rounded-2xl p-4 sm:p-5 border-2 border-strawberry">
+            <div class="flex items-center gap-2 font-cute font-black text-base sm:text-lg text-cocoa mb-3">
+              <span class="text-xl">❌</span>
+              <span>錯誤選項大揭密（其餘 3 個選項錯在哪裡？）</span>
+            </div>
+            <div class="space-y-3">
+              ${wrongOpts.map(w => `
+                <div class="bg-white/95 rounded-2xl p-3.5 sm:p-4 border-2 border-strawberry/35 flex items-start gap-3">
+                  <span class="px-2.5 py-0.5 rounded-lg bg-strawberry text-white font-cute font-black text-xs sm:text-sm flex-shrink-0 mt-0.5">(${w.key})</span>
+                  <p class="text-[15px] sm:text-[16px] text-cocoa leading-[1.75]">${w.reason}</p>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      ` : '';
+
+      // 組合整張單題卡片
+      stage.innerHTML = `
+        <article class="bg-white rounded-[2rem] border-4 border-lavender shadow-[0_8px_0_#D8C2F8] p-5 sm:p-8 animate-pop">
+          <!-- 卡片頂部資訊列 -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b-2 border-cream">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="font-cute font-black text-sm sm:text-base bg-strawberry text-white px-4 py-1 rounded-full shadow-xs">
+                ${isFiltered ? `第 ${state.currentIndex + 1} / ${total} 題（原第 ${q.id} 題）` : `第 ${q.id} 題 / 共 ${QUESTIONS.length} 題`}
+              </span>
+              <span class="text-xs sm:text-sm font-bold px-3 py-1 rounded-full border-2 ${catInfo.chipClass} text-cocoa">
+                ${catInfo.label}
+              </span>
+              <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-cream border border-gray-300 text-cocoaLight">
+                🏷️ ${q.tag}
+              </span>
+            </div>
+
+            <div class="flex items-center gap-1.5">
+              ${isStudy ? `
+                <button onclick="toggleRead(${q.id}, event)" class="btn-3d text-xs sm:text-sm font-cute font-black px-3.5 py-1.5 rounded-xl border-2 transition-all ${
+                  isRead || isMastered
+                    ? 'bg-mintLight border-mint text-cocoa shadow-[0_2px_0_#56C596]'
+                    : 'bg-white border-gray-300 text-cocoaLight hover:border-mint hover:text-cocoa'
+                }">
+                  ${isRead || isMastered ? '⭐ 已學會' : '☆ 標記已學會'}
+                </button>
+              ` : `
+                <span class="text-xs font-black px-3 py-1.5 rounded-xl border-2 ${
+                  hasAnswered
+                    ? (isCorrect ? 'bg-mintLight border-mint text-cocoa' : 'bg-strawberryLight border-strawberry text-cocoa')
+                    : 'bg-skyLight border-sky text-cocoa'
+                }">
+                  ${hasAnswered ? (isCorrect ? '⭐ 闖關成功' : '💪 再接再厲') : '🎮 作答中'}
+                </span>
+              `}
+            </div>
+          </div>
+
+          <!-- 小機器人助教「波波」專屬加油提示框 -->
+          <div class="my-4 bg-cream rounded-2xl px-4 py-3 border-2 border-butter flex items-center gap-3">
+            <div class="animate-float flex-shrink-0">${BOBO_SVG}</div>
+            <p class="text-sm sm:text-[15px] font-bold text-cocoa leading-relaxed">
+              <span class="text-strawberry font-cute font-black">波波助教說：</span>${q.boboTip}
+            </p>
+          </div>
+
+          <!-- 題目正文（大字體 19~20px、行高 1.75、絕不被遮擋） -->
+          <h2 class="text-[19px] sm:text-[20px] font-bold text-cocoa leading-[1.75] mt-5 mb-6 whitespace-pre-line">
+            ${q.question}
+          </h2>
+
+          <!-- 四個選項 -->
+          <div class="space-y-3">
+            ${optionsHtml}
+          </div>
+
+          <!-- 測驗互動回饋或偷看解析列 -->
+          ${quizFeedbackHtml}
+
+          <!-- 三大白話解析區塊 -->
+          ${explanationsHtml}
+
+          <!-- 底部大型繪本翻頁導覽列 -->
+          <div class="mt-8 pt-5 border-t-2 border-dashed border-sky/60 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <button onclick="prevQuestion()" ${!hasPrev ? 'disabled' : ''}
+              class="btn-3d w-full sm:w-auto px-6 py-3 rounded-2xl font-cute font-black text-base border-2 transition-all flex items-center justify-center gap-2 ${
+                hasPrev
+                  ? 'bg-skyLight hover:bg-sky/35 border-sky text-cocoa shadow-[0_4px_0_#64B5F6]'
+                  : 'bg-gray-100 border-gray-200 text-gray-400 cursor-not-allowed'
+              }">
+              <span>⬅️</span>
+              <span>上一題</span>
+            </button>
+
+            <div class="text-center">
+              <div class="font-cute font-black text-base text-cocoa">
+                第 ${state.currentIndex + 1} / ${total} 題
+              </div>
+              <div class="hidden sm:block text-[11px] font-bold text-cocoaLight mt-0.5">
+                ⌨️ 支援鍵盤 ⬅️ ➡️ 快速翻頁
+              </div>
+            </div>
+
+            <button onclick="nextQuestion()" ${!hasNext ? 'disabled' : ''}
+              class="btn-3d w-full sm:w-auto px-6 py-3 rounded-2xl font-cute font-black text-base border-2 transition-all flex items-center justify-center gap-2 ${
+                hasNext
+                  ? 'bg-strawberry hover:bg-strawberry/90 border-strawberry text-white shadow-[0_4px_0_#D85A79]'
+                  : 'bg-mintLight border-mint text-cocoa cursor-not-allowed'
+              }">
+              <span>${hasNext ? '下一題' : '🏁 已是最後一題'}</span>
+              ${hasNext ? '<span>➡️</span>' : ''}
+            </button>
+          </div>
+        </article>
+      `;
+    }
+
+    // 渲染彈窗內的章節篩選與 1~50 傳送門
+    function renderModalContent() {
+      const list = getFilteredQuestions();
+      const currentQ = list[state.currentIndex];
+      const currentId = currentQ ? currentQ.id : -1;
+      const starSet = getStarSet();
+
+      document.getElementById('modalMatchCount').textContent = `符合 ${list.length} 題`;
+
+      // 章節分類按鈕
+      const catBox = document.getElementById('modalCategoryBtns');
+      catBox.innerHTML = CATEGORIES.map(cat => {
+        const active = state.category === cat.id;
+        const cnt = cat.id === 'all' ? QUESTIONS.length : QUESTIONS.filter(q => q.category === cat.id).length;
+        return `
+          <button onclick="setCategory('${cat.id}')"
+            class="btn-3d px-3 py-1.5 rounded-full text-xs sm:text-sm font-bold border-2 transition-all ${
+              active
+                ? 'bg-cocoa text-white border-cocoa shadow-[0_3px_0_#2C221D]'
+                : `${cat.chipClass} text-cocoa hover:opacity-90`
+            }">
+            ${cat.label} <span class="opacity-75 text-[11px]">(${cnt})</span>
+          </button>
+        `;
+      }).join('');
+
+      // 1~50 題號傳送門
+      const grid = document.getElementById('modalJumpGrid');
+      const filteredIdSet = new Set(list.map(q => q.id));
+      grid.innerHTML = QUESTIONS.map(q => {
+        const userAns = state.quizAnswers[q.id];
+        const isCorrect = userAns === q.answer;
+        const isWrong = Boolean(userAns) && !isCorrect;
+        const isStarred = starSet.has(q.id);
+        const isCurrent = q.id === currentId;
+        const inList = filteredIdSet.has(q.id);
+
+        let cls = 'bg-cream border-gray-200 text-cocoa hover:border-sky';
+        let mark = '';
+        if (isCorrect || isStarred) {
+          cls = 'bg-mintLight border-mint text-cocoa font-black';
+          mark = '✔';
+        } else if (isWrong) {
+          cls = 'bg-strawberryLight border-strawberry text-cocoa font-black';
+          mark = '✖';
+        }
+
+        const ring = isCurrent ? 'ring-2 ring-strawberry ring-offset-1 scale-105' : '';
+        const dim = !inList ? 'opacity-40' : '';
+
+        return `
+          <button onclick="jumpToQuestion(${q.id})"
+            class="btn-3d py-1.5 px-1 rounded-xl border-2 text-xs font-bold flex items-center justify-center gap-0.5 transition-all ${cls} ${ring} ${dim}">
+            <span>${q.id}</span><span class="text-[10px]">${mark}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 互動操作函式
+    // =========================================================================
+    function scrollToCardTop() {
+      const el = document.getElementById('cardTopAnchor');
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function setMode(mode) {
+      state.mode = mode;
+      saveState();
+      updateModeButtons();
+      renderAll();
+      showToast(mode === 'study' ? '📖 已切換至「教材詳解模式」' : '🎮 已切換至「闖關測驗模式」，點選答案收集星星！');
+    }
+
+    function prevQuestion() {
+      if (state.currentIndex > 0) {
+        state.currentIndex--;
+        saveState();
+        renderAll();
+        scrollToCardTop();
+      }
+    }
+
+    function nextQuestion() {
+      const list = getFilteredQuestions();
+      if (state.currentIndex < list.length - 1) {
+        state.currentIndex++;
+        saveState();
+        renderAll();
+        scrollToCardTop();
+      }
+    }
+
+    function jumpToQuestion(id) {
+      let list = getFilteredQuestions();
+      let idx = list.findIndex(q => q.id === id);
+      if (idx === -1) {
+        state.category = 'all';
+        state.search = '';
+        document.getElementById('modalSearchInput').value = '';
+        document.getElementById('clearSearchBtn').classList.add('hidden');
+        list = getFilteredQuestions();
+        idx = list.findIndex(q => q.id === id);
+      }
+      if (idx !== -1) {
+        state.currentIndex = idx;
+        saveState();
+        renderAll();
+        closeMenuModal();
+        scrollToCardTop();
+        showToast(`🚀 已傳送至第 ${id} 題！`);
+      }
+    }
+
+    function setCategory(catId) {
+      state.category = catId;
+      state.currentIndex = 0;
+      saveState();
+      renderAll();
+    }
+
+    function onSearchInput() {
+      const val = document.getElementById('modalSearchInput').value;
+      state.search = val;
+      const btn = document.getElementById('clearSearchBtn');
+      if (val.trim()) btn.classList.remove('hidden');
+      else btn.classList.add('hidden');
+      state.currentIndex = 0;
+      renderAll();
+    }
+
+    function clearSearchInput() {
+      document.getElementById('modalSearchInput').value = '';
+      state.search = '';
+      document.getElementById('clearSearchBtn').classList.add('hidden');
+      state.currentIndex = 0;
+      renderAll();
+    }
+
+    function resetFilters() {
+      state.category = 'all';
+      state.search = '';
+      document.getElementById('modalSearchInput').value = '';
+      document.getElementById('clearSearchBtn').classList.add('hidden');
+      state.currentIndex = 0;
+      saveState();
+      renderAll();
+      showToast('🌈 已恢復顯示全部 50 題！');
+    }
+
+    // 測驗作答與星星特效
+    function answerQuiz(id, chosenKey, event) {
+      const q = QUESTIONS.find(item => item.id === id);
+      if (!q) return;
+      state.quizAnswers[id] = chosenKey;
+      delete state.peekedIds[id];
+      saveState();
+
+      if (chosenKey === q.answer) {
+        const x = event ? event.clientX : window.innerWidth / 2;
+        const y = event ? event.clientY : window.innerHeight / 2;
+        spawnStars(x, y);
+        showToast(`⭐ 第 ${id} 題答對啦！星星 +1`);
+      } else {
+        showToast(`🧸 第 ${id} 題差一點點，快看下面的秒懂解析喔！`);
+      }
+      renderAll();
+    }
+
+    function retryQuiz(id) {
+      delete state.quizAnswers[id];
+      delete state.peekedIds[id];
+      saveState();
+      renderAll();
+    }
+
+    function togglePeek(id) {
+      state.peekedIds[id] = !state.peekedIds[id];
+      renderQuestionCard();
+    }
+
+    function toggleRead(id, event) {
+      const idx = state.readIds.indexOf(id);
+      if (idx > -1) {
+        state.readIds.splice(idx, 1);
+      } else {
+        state.readIds.push(id);
+        const x = event ? event.clientX : window.innerWidth / 2;
+        const y = event ? event.clientY : window.innerHeight / 2;
+        spawnStars(x, y);
+        showToast(`⭐ 第 ${id} 題已學會，星星 +1！`);
+      }
+      saveState();
+      renderAll();
+    }
+
+    // 星星飛散慶祝動畫
+    function spawnStars(x, y) {
+      const icons = ['⭐', '🌟', '✨', '🎉', '💖', '🎈'];
+      for (let i = 0; i < 12; i++) {
+        const el = document.createElement('span');
+        el.className = 'star-particle';
+        el.textContent = icons[Math.floor(Math.random() * icons.length)];
+        const angle = (Math.PI * 2 * i) / 12 + (Math.random() - 0.5) * 0.4;
+        const dist = 55 + Math.random() * 65;
+        el.style.left = `${x}px`;
+        el.style.top = `${y}px`;
+        el.style.setProperty('--tx', `${Math.cos(angle) * dist}px`);
+        el.style.setProperty('--ty', `${Math.sin(angle) * dist - 25}px`);
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 950);
+      }
+    }
+
+    // 彈窗開關
+    function openMenuModal() {
+      state.menuOpen = true;
+      renderModalContent();
+      document.getElementById('menuModal').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeMenuModal() {
+      state.menuOpen = false;
+      document.getElementById('menuModal').classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    function handleModalBackdrop(e) {
+      if (e.target.id === 'menuModal') closeMenuModal();
+    }
+
+    function openResetModal() {
+      document.getElementById('resetModal').classList.remove('hidden');
+    }
+
+    function closeResetModal() {
+      document.getElementById('resetModal').classList.add('hidden');
+    }
+
+    function confirmResetProgress() {
+      state.quizAnswers = {};
+      state.readIds = [];
+      state.peekedIds = {};
+      state.currentIndex = 0;
+      saveState();
+      closeResetModal();
+      closeMenuModal();
+      renderAll();
+      scrollToCardTop();
+      showToast('🧹 已重設第二科所有測驗進度！');
+    }
+
+    // Toast 提示
+    let toastTimer = null;
+    function showToast(msg) {
+      const box = document.getElementById('toastBox');
+      box.textContent = msg;
+      box.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => box.classList.add('hidden'), 2200);
+    }
+
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
